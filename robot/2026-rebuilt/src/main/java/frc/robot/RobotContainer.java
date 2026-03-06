@@ -139,15 +139,6 @@ public class RobotContainer {
         shooterHood.setStateCommand(shooterhood_state.IN),
         shooterWheels.setStateCommand(shooter_state.IDLE)));
 
-    // Hood aiming: A = aim down, B = aim up (ShooterSim adjusts angle at fixed rate)
-    controller.a()
-        .onTrue(shooterHood.setStateCommand(shooterhood_state.AIMING_DOWN))
-        .onFalse(shooterHood.setStateCommand(shooterhood_state.IN));
-
-    controller.b()
-        .onTrue(shooterHood.setStateCommand(shooterhood_state.AIMING_UP))
-        .onFalse(shooterHood.setStateCommand(shooterhood_state.IN));
-
     // Manual way to change the angle of the shooter hood
     operaterController.a()
       .onTrue(shooterHood.setMotorPower(0.1))

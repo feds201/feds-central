@@ -17,8 +17,13 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.epilogue.Logged;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
@@ -34,8 +39,6 @@ public class ShooterHood extends SubsystemBase {
       OUT(ShooterConstants.maxHoodAngle),
       PASSING(Rotations.of(0)),
       SHOOTING(Rotations.of(0)),
-      AIMING_UP(Rotations.of(0)),
-      AIMING_DOWN(Rotations.of(0)),
       LAYUP(ShooterConstants.maxHoodAngle),
       HALFCOURT(ShooterConstants.minHoodAngle);
       
@@ -55,6 +58,7 @@ public class ShooterHood extends SubsystemBase {
   private final TalonFX hoodMotor;
   private final TalonFXConfiguration config;
   private final PositionVoltage positionVoltage;
+  private DCMotorSim motorSim;
   private shooterhood_state currentState = shooterhood_state.IN;
   private final CommandSwerveDrivetrain dt;
 
@@ -68,13 +72,18 @@ public class ShooterHood extends SubsystemBase {
     config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
     config.CurrentLimits.StatorCurrentLimit = 20;
     //Following values would need to be tuned.
-    config.Slot0.kS = 0.0; // Constant applied for friction compensation (static gain)
-    config.Slot0.kP = 0.0; // Proportional gain 
-    config.Slot0.kD = 0.0; // Derivative gain
+    config.Slot0.kS = 0.1; // Constant applied for friction compensation (static gain)
+    config.Slot0.kP = 10.0; // Proportional gain
+    config.Slot0.kD = 0.5; // Derivative gain
     // Apply config multiple times to ensure application
     for (int i = 0; i < 2; ++i){
       var status = hoodMotor.getConfigurator().apply(config);
       if(status.isOK()) break;
+    }
+
+    if (RobotBase.isSimulation()) {
+        var plant = LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.004, 50.0);
+        motorSim = new DCMotorSim(plant, DCMotor.getKrakenX60(1));
     }
   }
 
@@ -97,10 +106,6 @@ public class ShooterHood extends SubsystemBase {
       hoodMotor.setControl(positionVoltage.withPosition(getTargetPositionPassing()));
         break;
 
-      case AIMING_UP:
-      case AIMING_DOWN:
-        // Sim-only: hood angle managed by ShooterSim, not the motor
-        break;
     }
     Logger.recordOutput("Robot/Shooter/HoodAngleDeg", getPosition().in(Degrees));
     // This method will be called once per scheduler run
@@ -140,15 +145,20 @@ public class ShooterHood extends SubsystemBase {
       return Rotations.of(RobotMap.ShooterConstants.kPassingPositionMap.get(d.in(Meters)));
   }
 
-  public void setSimPosition(double rotations) {
-    hoodMotor.getSimState().setRawRotorPosition(rotations);
-  }
-
   public Command setStateCommand(shooterhood_state state) {
     return runOnce(() -> setState(state));
   }
 
    public Command setMotorPower(Double power){
     return runOnce(()->  hoodMotor.set(power));
+  }
+
+  @Override
+  public void simulationPeriodic() {
+    motorSim.setInput(hoodMotor.get() * 12.0);
+    motorSim.update(0.02);
+    hoodMotor.getSimState().setRawRotorPosition(motorSim.getAngularPosition().in(Units.Rotations));
+    hoodMotor.getSimState().setRotorVelocity(motorSim.getAngularVelocity().in(Units.RotationsPerSecond));
+    System.out.println("[SIM-DEBUG] ShooterHood pos=" + motorSim.getAngularPosition().in(Units.Rotations) + " state=" + getCurrentState());
   }
 }

@@ -24,8 +24,8 @@
       "axisCount": 6,
       "buttonCount": 8,
       "buttonKeys": [
-        59,
-        39,
+        0,
+        0,
         91,
         93,
         44,
@@ -49,7 +49,11 @@
     },
     {
       "axisCount": 0,
-      "buttonCount": 0,
+      "buttonCount": 2,
+      "buttonKeys": [
+        59,
+        39
+      ],
       "povCount": 0
     },
     {
@@ -66,6 +70,10 @@
   "robotJoysticks": [
     {
       "guid": "78696e70757401000000000000000000",
+      "useGamepad": true
+    },
+    {
+      "guid": "78696e70757402000000000000000000",
       "useGamepad": true
     }
   ]

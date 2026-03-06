@@ -16,8 +16,13 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.epilogue.Logged;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -52,6 +57,7 @@ public class Feeder extends SubsystemBase {
   private final VoltageOut vOut = new VoltageOut(0);
   private feeder_state currentState = feeder_state.STOP;
   private final SysIdRoutine m_feederSysId;
+  private DCMotorSim motorSim;
 
   public Feeder() {
     feederMotor = new TalonFX(FeederConstants.kFeederKickerMotorId);
@@ -92,6 +98,11 @@ public class Feeder extends SubsystemBase {
             null,
             this // subsystem for command requirements
         ));
+
+    if (RobotBase.isSimulation()) {
+      var plant = LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.001, 1.0);
+      motorSim = new DCMotorSim(plant, DCMotor.getKrakenX60(1));
+    }
   }
 
   @Override
@@ -141,5 +152,14 @@ public class Feeder extends SubsystemBase {
 
   public Command commandStop() {
     return new InstantCommand(() -> setState(feeder_state.STOP));
+  }
+
+  @Override
+  public void simulationPeriodic() {
+    motorSim.setInput(feederMotor.get() * 12.0);
+    motorSim.update(0.02);
+    feederMotor.getSimState().setRawRotorPosition(motorSim.getAngularPosition().in(Units.Rotations));
+    feederMotor.getSimState().setRotorVelocity(motorSim.getAngularVelocity().in(Units.RotationsPerSecond));
+    System.out.println("[SIM-DEBUG] Feeder motor vel=" + motorSim.getAngularVelocity().in(Units.RotationsPerSecond));
   }
 }

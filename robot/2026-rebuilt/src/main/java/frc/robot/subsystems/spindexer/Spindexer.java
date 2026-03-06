@@ -30,6 +30,11 @@ import frc.robot.subsystems.swerve.CommandSwerveDrivetrain;
 import frc.robot.utils.DeviceTempReporter;
 import frc.robot.utils.SubsystemStatusManager;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
 
 
@@ -60,6 +65,7 @@ public class Spindexer extends SubsystemBase {
   private final VoltageOut vOut = new VoltageOut(0);
   private spindexer_state currentState = spindexer_state.STOP;
   private final SysIdRoutine m_spindexerSysId;
+  private DCMotorSim motorSim;
 
   // private final SysIdRoutine m_SpindexerSysId;
 
@@ -102,6 +108,11 @@ public class Spindexer extends SubsystemBase {
       this // subsystem for command requirements
     )
   );
+
+    if (RobotBase.isSimulation()) {
+      var plant = LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.001, 1.0);
+      motorSim = new DCMotorSim(plant, DCMotor.getKrakenX60(1));
+    }
 
   }
 
@@ -160,4 +171,13 @@ public void setState(spindexer_state state)
 public Command setStateCommand(spindexer_state state) {
     return runOnce(() -> setState(state));
 }
+
+  @Override
+  public void simulationPeriodic() {
+    motorSim.setInput(spindexerMotor.get() * 12.0);
+    motorSim.update(0.02);
+    spindexerMotor.getSimState().setRawRotorPosition(motorSim.getAngularPosition().in(Units.Rotations));
+    spindexerMotor.getSimState().setRotorVelocity(motorSim.getAngularVelocity().in(Units.RotationsPerSecond));
+    System.out.println("[SIM-DEBUG] Spindexer motor vel=" + motorSim.getAngularVelocity().in(Units.RotationsPerSecond));
+  }
 }

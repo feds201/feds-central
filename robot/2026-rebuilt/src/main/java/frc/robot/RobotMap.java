@@ -120,8 +120,8 @@ public final class RobotMap {
         public static final AngularVelocity velocityTolerance = RotationsPerSecond.of(3);
          public static final Angle postionTolerance = Rotations.of(.05);
 
-         public static final Angle maxHoodAngle = Rotations.of(0); //tune
-         public static final Angle minHoodAngle = Rotations.of(0); //tune
+         public static final Angle maxHoodAngle = Rotations.of(80.0 / 360.0); // ~80 degrees, placeholder
+         public static final Angle minHoodAngle = Rotations.of(10.0 / 360.0); // ~10 degrees, placeholder
 
         //offset of the shooter from robot center
         public static final Translation2d robotShooterOffset = new Translation2d(.25, 0); //TODO: tune

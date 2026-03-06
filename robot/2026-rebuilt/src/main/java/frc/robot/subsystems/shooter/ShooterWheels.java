@@ -21,8 +21,13 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.epilogue.Logged;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -34,11 +39,11 @@ import frc.robot.subsystems.swerve.CommandSwerveDrivetrain;
 public class ShooterWheels extends SubsystemBase {
 
     public enum shooter_state {
-    SHOOTING(RotationsPerSecond.of(0)),
+    SHOOTING(RotationsPerSecond.of(80)),
     IDLE(RotationsPerSecond.of(0)),
-    PASSING(RotationsPerSecond.of(0)),
-    LAYUP(RotationsPerSecond.of(0)), //TUNE
-    HALFCOURT (RotationsPerSecond.of(1)); //TUNE
+    PASSING(RotationsPerSecond.of(40)),
+    LAYUP(RotationsPerSecond.of(30)),
+    HALFCOURT(RotationsPerSecond.of(60));
 
     private final AngularVelocity targetVelocity;
 
@@ -61,6 +66,7 @@ public class ShooterWheels extends SubsystemBase {
     private shooter_state currentState = shooter_state.IDLE;
     private final CommandSwerveDrivetrain dt;
     private final SysIdRoutine m_flywheelSysId;
+    private DCMotorSim motorSim;
   
   /** Creates a new Shooter. */
   public ShooterWheels(CommandSwerveDrivetrain dt) {
@@ -101,18 +107,24 @@ public class ShooterWheels extends SubsystemBase {
     config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
     config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
     config.CurrentLimits.StatorCurrentLimit = 40;
-    //Following values would need to be tuned.
-    config.Slot0.kS = 0.0; // Constant applied for friction compensation (static gain)///;;poy' qwertyhellooooooo
-    config.Slot0.kP = 0.0; // Proportional gain 
+    // Placeholder values — need to be tuned via SysId
+    config.Slot0.kS = 0.1; // Static friction compensation
+    config.Slot0.kP = 0.5; // Proportional gain
     config.Slot0.kD = 0.0; // Derivative gain
-    config.Slot0.kV = 0.0;// Velocity gain
+    config.Slot0.kV = 0.12; // Velocity gain
     config.Slot0.kA = 0.0; // Acceleration gain
-    config.MotionMagic.MotionMagicCruiseVelocity = 0.0; // Max allowed velocity (Motor rot / sec)
-    config.MotionMagic.MotionMagicAcceleration = 0.0; // Max allowed acceleration (Motor rot / sec^2)
+    config.MotionMagic.MotionMagicCruiseVelocity = 100.0; // Max allowed velocity (Motor rot / sec)
+    config.MotionMagic.MotionMagicAcceleration = 200.0; // Max allowed acceleration (Motor rot / sec^2)
     // Apply config multiple times to ensure application
     for (int i = 0; i < 2; ++i){
       var status = shooterLeader.getConfigurator().apply(config);
       if(status.isOK()) break;
+    }
+
+    if (RobotBase.isSimulation()) {
+        // Flywheel: high inertia (0.01 kg*m^2), no gearing (1:1)
+        var plant = LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(4), 0.01, 1.0);
+        motorSim = new DCMotorSim(plant, DCMotor.getKrakenX60(4));
     }
   }
 
@@ -177,6 +189,15 @@ public class ShooterWheels extends SubsystemBase {
 
   public Command setStateCommand(shooter_state state) {
     return runOnce(() -> setState(state));
+  }
+
+  @Override
+  public void simulationPeriodic() {
+    motorSim.setInput(shooterLeader.get() * 12.0);
+    motorSim.update(0.02);
+    shooterLeader.getSimState().setRawRotorPosition(motorSim.getAngularPosition().in(Units.Rotations));
+    shooterLeader.getSimState().setRotorVelocity(motorSim.getAngularVelocity().in(Units.RotationsPerSecond));
+    System.out.println("[SIM-DEBUG] ShooterWheels vel=" + motorSim.getAngularVelocity().in(Units.RotationsPerSecond) + " target=" + getCurrentState().getVelocity().in(Units.RotationsPerSecond));
   }
 
   public double velocityMultiplier = 1.0;

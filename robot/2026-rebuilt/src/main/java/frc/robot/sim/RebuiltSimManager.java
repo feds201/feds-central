@@ -33,7 +33,6 @@ import frc.robot.subsystems.intake.IntakeSubsystem;
 import frc.robot.subsystems.intake.IntakeSubsystem.IntakeState;
 import frc.robot.subsystems.intake.IntakeSubsystem.RollerState;
 import frc.robot.subsystems.shooter.ShooterHood;
-import frc.robot.subsystems.shooter.ShooterHood.shooterhood_state;
 import frc.robot.subsystems.shooter.ShooterWheels;
 import frc.robot.subsystems.shooter.ShooterWheels.shooter_state;
 import frc.robot.subsystems.spindexer.Spindexer;
@@ -75,9 +74,6 @@ public class RebuiltSimManager {
     private static final double DT = 0.02;
 
     // ── Placeholder robot parameters (tune to match actual robot) ──────────
-
-    /** Swerve module center offset from robot center (placeholder: 10.5in = 0.2667m). */
-    private static final double MODULE_OFFSET_M = 0.2667;
 
     /** Wheel coefficient of friction against carpet (placeholder). */
     private static final double WHEEL_COF = 1.2;
@@ -125,18 +121,11 @@ public class RebuiltSimManager {
 
     // ── Sim hood parameters ────────────────────────────────────────────────
 
-    /** Hood adjustment rate when aiming (placeholder, rad/s). */
-    private static final double HOOD_ADJUST_RATE = Math.toRadians(30);
-    /** Minimum sim hood angle (placeholder). */
-    private static final double HOOD_MIN_RAD = Math.toRadians(10);
-    /** Maximum sim hood angle (placeholder). */
-    private static final double HOOD_MAX_RAD = Math.toRadians(80);
     /** Angle changes by this much to visually match ball path */
     private static final double HOOD_OFFSET_RAD = Math.toRadians(70);
-    /** Default sim hood angle (placeholder). */
-    private static final double HOOD_DEFAULT_RAD = Math.toRadians(45);
-    /** Fixed launch speed when shooting (placeholder, m/s). */
-    private static final double LAUNCH_SPEED_MPS = 6.0;
+    /** Flywheel wheel diameter for computing launch speed from RPM (placeholder). */
+    private static final double FLYWHEEL_DIAMETER_M = 0.1016; // 4 inches
+    private static final double FLYWHEEL_CIRCUMFERENCE_M = FLYWHEEL_DIAMETER_M * Math.PI;
 
     // ── Shooter launch geometry ─────────────────────────────────────────────
 
@@ -160,9 +149,6 @@ public class RebuiltSimManager {
     // ── Component animation speeds (rad/s) ─────────────────────────────────
 
     private static final double INTAKE_ROLLER_SPEED = 20.0;
-    private static final double SPINDEXER_WHEEL_SPEED = 5.0;
-    private static final double FEEDER_ROLLER_SPEED = 15.0;
-    private static final double SHOOTER_ROLLER_SPEED = 30.0;
 
     // Intake extension translation (delta from retracted position)
     private static final double INTAKE_EXTEND_X = -0.302;
@@ -209,12 +195,8 @@ public class RebuiltSimManager {
 
     // Animation angle accumulators (radians)
     private double rollerAngleAccum = 0;
-    private double spindexerAngleAccum = 0;
-    private double feederAngleAccum = 0;
     private double shooterRollerAngleAccum = 0;
 
-    // Sim-managed hood angle (adjusted by watching ShooterHood state)
-    private double simHoodAngleRad = HOOD_DEFAULT_RAD;
 
     /**
      * Create the simulation manager and initialize both physics engines.
@@ -252,10 +234,10 @@ public class RebuiltSimManager {
         // --- MapleSim swerve drive simulation ---
         Logger.recordOutput("Sim/State", "Loading drivetrain");
         Translation2d[] modulePositions = new Translation2d[] {
-            new Translation2d(MODULE_OFFSET_M, MODULE_OFFSET_M),   // FL
-            new Translation2d(MODULE_OFFSET_M, -MODULE_OFFSET_M),  // FR
-            new Translation2d(-MODULE_OFFSET_M, MODULE_OFFSET_M),  // BL
-            new Translation2d(-MODULE_OFFSET_M, -MODULE_OFFSET_M)  // BR
+            new Translation2d(TunerConstants.FrontLeft.LocationX, TunerConstants.FrontLeft.LocationY),
+            new Translation2d(TunerConstants.FrontRight.LocationX, TunerConstants.FrontRight.LocationY),
+            new Translation2d(TunerConstants.BackLeft.LocationX, TunerConstants.BackLeft.LocationY),
+            new Translation2d(TunerConstants.BackRight.LocationX, TunerConstants.BackRight.LocationY),
         };
 
         SwerveModuleSimulationConfig moduleSimConfig = new SwerveModuleSimulationConfig(
@@ -330,15 +312,20 @@ public class RebuiltSimManager {
         // --- Shooter ---
         Logger.recordOutput("Sim/State", "Loading shooter");
         // ShooterSim watches real subsystem states:
-        // - Hood angle: managed by sim (adjusted when ShooterHood is AIMING_UP/DOWN)
-        // - Launch velocity: fixed placeholder speed
+        // - Hood angle: read from ShooterHood motor sim (real control loop)
+        // - Launch velocity: derived from flywheel velocity
         // - Shooting gate: wheels must be SHOOTING + feeder and spindexer must be RUN
         shooterSim = new ShooterSim(
                 gamePieceManager,
                 RebuiltGamePieces.FUEL,
                 () -> chassis.getPose2d(),
-                () -> simHoodAngleRad,
-                () -> LAUNCH_SPEED_MPS,
+                () -> shooterHood.getPosition().in(edu.wpi.first.units.Units.Radians),
+                () -> {
+                    double flywheelRPS = shooterWheels.getVelocity().in(edu.wpi.first.units.Units.RotationsPerSecond);
+                    double speed = Math.abs(flywheelRPS) * FLYWHEEL_CIRCUMFERENCE_M;
+                    System.out.println("[SIM-DEBUG] Launch speed=" + speed + " m/s (flywheel=" + flywheelRPS + " rps)");
+                    return Math.max(speed, 0.1); // floor to avoid zero-velocity launches
+                },
                 () -> shooterWheels.getCurrentState() == shooter_state.SHOOTING
                         && feeder.getCurrentState() == feeder_state.RUN
                         && spindexer.getCurrentState() == spindexer_state.RUN,
@@ -467,30 +454,19 @@ public class RebuiltSimManager {
             }
         }
 
-        // 11. Update sim hood angle based on ShooterHood state
-        shooterhood_state hoodState = shooterHood.getCurrentState();
-        if (hoodState == shooterhood_state.AIMING_UP) {
-            simHoodAngleRad = Math.min(HOOD_MAX_RAD, simHoodAngleRad + HOOD_ADJUST_RATE * DT);
-        } else if (hoodState == shooterhood_state.AIMING_DOWN) {
-            simHoodAngleRad = Math.max(HOOD_MIN_RAD, simHoodAngleRad - HOOD_ADJUST_RATE * DT);
-        }
-        shooterHood.setSimPosition(simHoodAngleRad / (2 * Math.PI));
+        // 11. Hood angle now driven by ShooterHood.simulationPeriodic() (DCMotorSim)
+        System.out.println("[SIM-DEBUG] Hood angle from subsystem: " + shooterHood.getPosition().in(edu.wpi.first.units.Units.Degrees) + " deg");
 
         // 12. Update shooter
         shooterSim.update(DT);
 
-        // 13. Update animation accumulators
-                if (intakeSubsystem.getRollerState() == RollerState.ON) {
+        // 13. Update animation
+        if (intakeSubsystem.getRollerState() == RollerState.ON) {
             rollerAngleAccum += INTAKE_ROLLER_SPEED * DT;
         }
-        if (spindexer.getCurrentState() == spindexer_state.RUN) {
-            spindexerAngleAccum += SPINDEXER_WHEEL_SPEED * DT;
-        }
-        if (feeder.getCurrentState() == feeder_state.RUN) {
-            feederAngleAccum += FEEDER_ROLLER_SPEED * DT;
-        }
+        // Spindexer and feeder angles now read from motor sim positions (see publishTelemetry)
         if (shooterWheels.getCurrentState() == shooter_state.SHOOTING) {
-            shooterRollerAngleAccum += SHOOTER_ROLLER_SPEED * DT;
+            shooterRollerAngleAccum += shooterWheels.getVelocity().in(edu.wpi.first.units.Units.RadiansPerSecond) * DT;
         }
 
         // 14. Publish telemetry to NetworkTables
@@ -552,10 +528,10 @@ public class RebuiltSimManager {
                 : new Translation3d();
 
         double rollerAngle = intaking ? (-rollerAngleAccum % (2 * Math.PI)) : 0;
-        double spindexerAngle = spindexerAngleAccum % (2 * Math.PI);
-        double feederAngle = feederAngleAccum % (2 * Math.PI);
-        double shooterAngle = shooting ? ((shooterRollerAngleAccum) % (2 * Math.PI)) : 0;
-        double hoodAngle = simHoodAngleRad - HOOD_OFFSET_RAD;
+        double spindexerAngle = spindexer.getPosition().in(edu.wpi.first.units.Units.Radians) % (2 * Math.PI);
+        double feederAngle = feeder.getPosition().in(edu.wpi.first.units.Units.Radians) % (2 * Math.PI);
+        double shooterAngle = shooting ? (shooterRollerAngleAccum % (2 * Math.PI)) : 0;
+        double hoodAngle = shooterHood.getPosition().in(edu.wpi.first.units.Units.Radians) - HOOD_OFFSET_RAD;
 
         Logger.recordOutput("Sim/ComponentPoses",
                 new Pose3d[]{
