@@ -19,6 +19,9 @@ export interface RunOptions {
   ref?: string; // run the bot as of this commit instead of your working tree
 }
 
+// A made-up sender, in the format of src/sender.ts. Answers shouldn't use the name unless needed.
+const EVAL_SENDER = '[From: Jordan (@jordan_201, Discord ID 100000000000000001)]';
+
 const TRANSIENT = /rate.?limit|overload|\b(429|500|502|503|504|529)\b|timed? ?out|ECONN|ETIMEDOUT|socket|network/i;
 
 /**
@@ -84,7 +87,8 @@ export async function runCases(opts: RunOptions): Promise<void> {
       if (spent >= opts.maxUsd) return;
       const t0 = Date.now();
       let sessionId = '', answer = '', error: string | undefined, finished = false;
-      for await (const ev of streamAgentSession(c.question)) {
+      // Same first line discord.ts adds (src/sender.ts), so the eval sees what production sends
+      for await (const ev of streamAgentSession(`${EVAL_SENDER}\n${c.question}`)) {
         if (ev.type === 'session') sessionId = ev.sessionId;
         if (ev.type === 'result') answer = ev.text ?? '';
         if (ev.type === 'error') error = ev.message;

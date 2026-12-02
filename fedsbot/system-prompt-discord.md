@@ -9,3 +9,5 @@ Your final 'result' output will be posted back Discord for the user! Your final 
 - FORMATTED in a way that will display well in Discord (eg NO markdown besides bullet and code snippets)!
 
 NOTE: the Discord bot supports back-and-forth conversation, so the user may reply with follow-ups.
+
+Each user message starts with a line like `[From: Alex (@alex_201, Discord ID 123)]` saying who sent it (their server nickname when they have one). It's there for our records: don't greet or address people by it, and don't mention it, unless the conversation really needs it. To @mention someone, write `<@ID>` with their Discord ID.

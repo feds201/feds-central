@@ -23,9 +23,10 @@ AI assistant Discord bot for The FEDS (FRC Team 201). Uses the Claude Agent SDK 
 ### How the agent is configured
 All of it is in `src/agent.ts`:
 - **Model:** the `sonnet` alias, so the bot always runs the latest Sonnet the installed SDK knows about. Bump `@anthropic-ai/claude-agent-sdk` to pick up a newer one.
-- **Prompt:** each session starts with the repo's `CLAUDE.md`, then `system-prompt-general.md`, then `system-prompt-discord.md`, then the user's message. Filesystem settings and other `CLAUDE.md` files are not loaded.
+- **Prompt:** each session starts with the repo's `CLAUDE.md`, then `system-prompt-general.md`, then `system-prompt-discord.md`, then the user's message. `discord.ts` starts every message (including follow-ups) with a `[From: <server nickname> (@username, Discord ID …)]` line (`src/sender.ts`), so transcripts show who said what. Filesystem settings and other `CLAUDE.md` files are not loaded.
 - **Tools:** Read, Glob, Grep, WebSearch, WebFetch, Bash, and Agent. A PreToolUse hook allows only Explore subagents and keeps them in the foreground, so the reply waits for their result.
 - **Limits:** 15 turns per session.
+- **History:** the SDK saves every session (messages, replies, tool calls) under `~/.claude/projects/` on the server. `cleanupPeriodDays: 365` keeps them a year instead of the default 30 days; the server's `/root/.claude/settings.json` sets the same for anyone running the `claude` CLI there, since it shares that folder.
 - **Working directory:** the repo root, so the bot can read the whole monorepo. The repo's `.ignore` keeps its search tools (Grep, Glob) out of `fedsbot/evals/`, the eval answer keys. It's not a hard block: Bash or git history could still reach them, but that takes deliberate digging.
 
 Before changing the prompt or any of the above, run the evals (below) and compare.
