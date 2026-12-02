@@ -1,9 +1,8 @@
 import express, { Request, Response } from 'express';
 import crypto from 'crypto';
 import { execSync, spawn } from 'child_process';
-import { streamAgentSession, streamResumeAgentSession } from './agent.js';
 
-export function createServer(port: number, webhookSecret: string, apiKey: string) {
+export function createServer(port: number, webhookSecret: string) {
   const app = express();
 
   // GitHub webhook — raw body for HMAC verification
@@ -71,53 +70,6 @@ export function createServer(port: number, webhookSecret: string, apiKey: string
       }
     }
   );
-
-  // JSON body parser for API routes
-  app.use('/api', express.json());
-
-  // SSE chat endpoint
-  app.post('/api/chat', async (req: Request, res: Response) => {
-    console.log('[chat] Request received');
-
-    if (req.headers['x-api-key'] !== apiKey) {
-      console.log('[chat] Auth failed');
-      res.status(401).json({ error: 'Invalid API key' });
-      return;
-    }
-
-    const { message, sessionId } = req.body ?? {};
-    if (!message || typeof message !== 'string') {
-      console.log('[chat] Missing message');
-      res.status(400).json({ error: 'Missing message' });
-      return;
-    }
-
-    console.log(`[chat] message="${message.slice(0, 80)}" sessionId=${sessionId ?? 'new'}`);
-
-    // SSE headers
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    res.flushHeaders();
-
-    try {
-      console.log('[chat] Creating agent session...');
-      const stream = sessionId
-        ? streamResumeAgentSession(sessionId, message)
-        : streamAgentSession(message);
-
-      for await (const event of stream) {
-        console.log(`[chat] Event: ${event.type}${event.type === 'delta' ? '' : ' ' + JSON.stringify(event).slice(0, 200)}`);
-        res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
-      }
-      console.log('[chat] Stream complete');
-    } catch (err: any) {
-      console.error('[chat] Error:', err);
-      res.write(`event: error\ndata: ${JSON.stringify({ type: 'error', message: err.message ?? 'Unknown error' })}\n\n`);
-    }
-
-    res.end();
-  });
 
   const server = app.listen(port, () => {
     console.log(`Express server listening on port ${port}`);

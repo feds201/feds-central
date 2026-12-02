@@ -13,16 +13,14 @@ console.log(`[init] API key loaded: ${!!process.env.ANTHROPIC_API_KEY} (${proces
 const DISCORD_BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET;
-const API_KEY = process.env.API_KEY;
 const PORT = process.env.PORT;
 
-if (!DISCORD_BOT_TOKEN || !ANTHROPIC_API_KEY || !PORT || !GITHUB_WEBHOOK_SECRET || !API_KEY) {
+if (!DISCORD_BOT_TOKEN || !ANTHROPIC_API_KEY || !PORT || !GITHUB_WEBHOOK_SECRET) {
   const missing = [
     !DISCORD_BOT_TOKEN && 'DISCORD_BOT_TOKEN',
     !ANTHROPIC_API_KEY && 'ANTHROPIC_API_KEY',
     !PORT && 'PORT',
     !GITHUB_WEBHOOK_SECRET && 'GITHUB_WEBHOOK_SECRET',
-    !API_KEY && 'API_KEY',
   ].filter(Boolean);
   console.error(`Missing required environment variables: ${missing.join(', ')}`);
   process.exit(1);
@@ -36,7 +34,7 @@ console.log('Starting fedsbot...');
 const client = createDiscordBot(DISCORD_BOT_TOKEN);
 
 // Start Express server
-const server = createServer(parseInt(PORT, 10), GITHUB_WEBHOOK_SECRET, API_KEY);
+const server = createServer(parseInt(PORT, 10), GITHUB_WEBHOOK_SECRET);
 
 // Graceful shutdown
 const shutdown = async () => {

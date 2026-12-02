@@ -13,7 +13,7 @@ export interface RunOptions {
   concurrency: number;
   maxUsd: number;
   caseIds?: string[];
-  promptDir?: string; // folder with system-prompt-{general,discord,chat}.md (default: the bot's own prompts)
+  promptDir?: string; // folder with system-prompt-{general,discord}.md (default: the bot's own prompts)
   model?: string;
   effort?: string;
   ref?: string; // run the bot as of this commit instead of your working tree
@@ -31,7 +31,7 @@ function fingerprint(opts: RunOptions, repoRoot: string, promptDir: string | und
   const botDir = path.join(repoRoot, 'fedsbot');
   const files = [
     path.join(botDir, 'src', 'agent.ts'), path.join(botDir, 'package-lock.json'), path.join(repoRoot, 'CLAUDE.md'),
-    ...['general', 'discord', 'chat'].map(p => path.join(promptDir ?? botDir, `system-prompt-${p}.md`)),
+    ...['general', 'discord'].map(p => path.join(promptDir ?? botDir, `system-prompt-${p}.md`)),
   ];
   for (const file of files) hash.update(path.basename(file)).update(fs.existsSync(file) ? fs.readFileSync(file) : '');
   return { model: opts.model ?? null, effort: opts.effort ?? null, ref: opts.ref ?? null, bot: hash.digest('hex').slice(0, 16) };
@@ -84,7 +84,7 @@ export async function runCases(opts: RunOptions): Promise<void> {
       if (spent >= opts.maxUsd) return;
       const t0 = Date.now();
       let sessionId = '', answer = '', error: string | undefined, finished = false;
-      for await (const ev of streamAgentSession(c.question, 'discord')) {
+      for await (const ev of streamAgentSession(c.question)) {
         if (ev.type === 'session') sessionId = ev.sessionId;
         if (ev.type === 'result') answer = ev.text ?? '';
         if (ev.type === 'error') error = ev.message;

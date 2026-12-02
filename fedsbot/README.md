@@ -15,11 +15,6 @@ AI assistant Discord bot for The FEDS (FRC Team 201). Uses the Claude Agent SDK 
 2. Bot starts a new AI session and responds
 3. Follow-ups continue the same session; a 30-minute gap starts a new conversation
 
-### Web Chat API
-- `POST /api/chat` — SSE endpoint for web chat clients
-- Authenticated via `X-API-Key` header
-- Supports session resumption via `sessionId` in the request body
-
 ### Auto-Deploy Webhook
 - `POST /webhook/github` — receives GitHub push events
 - On push to `main`: pulls latest code, and if `fedsbot/` files changed, runs `npm install` and restarts the service
@@ -28,7 +23,7 @@ AI assistant Discord bot for The FEDS (FRC Team 201). Uses the Claude Agent SDK 
 ### How the agent is configured
 All of it is in `src/agent.ts`:
 - **Model:** the `sonnet` alias, so the bot always runs the latest Sonnet the installed SDK knows about. Bump `@anthropic-ai/claude-agent-sdk` to pick up a newer one.
-- **Prompt:** each session starts with the repo's `CLAUDE.md`, then `system-prompt-general.md`, then `system-prompt-discord.md` (Discord) or `system-prompt-chat.md` (web chat), then the user's message. Filesystem settings and other `CLAUDE.md` files are not loaded.
+- **Prompt:** each session starts with the repo's `CLAUDE.md`, then `system-prompt-general.md`, then `system-prompt-discord.md`, then the user's message. Filesystem settings and other `CLAUDE.md` files are not loaded.
 - **Tools:** Read, Glob, Grep, WebSearch, WebFetch, Bash, and Agent. A PreToolUse hook allows only Explore subagents and keeps them in the foreground, so the reply waits for their result.
 - **Limits:** 15 turns per session.
 - **Working directory:** the repo root, so the bot can read the whole monorepo. The repo's `.ignore` keeps its search tools (Grep, Glob) out of `fedsbot/evals/`, the eval answer keys. It's not a hard block: Bash or git history could still reach them, but that takes deliberate digging.
@@ -142,7 +137,7 @@ See `.env.example` for the full list with descriptions.
 Needs a Claude login (`claude` CLI signed in) or `ANTHROPIC_API_KEY` exported in your shell (the eval doesn't read `.env`), plus `npm install`.
 ```bash
 npm run eval -- run my-try                                  # the bot as it is in your working tree
-npm run eval -- run my-prompt --prompt-dir path/to/prompts  # a folder with system-prompt-{general,discord,chat}.md
+npm run eval -- run my-prompt --prompt-dir path/to/prompts  # a folder with system-prompt-{general,discord}.md
 npm run eval -- run on-opus --model opus                    # also --effort low|medium|high
 npm run eval -- run original --ref 8ce7b873                 # the bot as of any commit
 npm run eval -- compare e1 my-try                           # table of saved results
