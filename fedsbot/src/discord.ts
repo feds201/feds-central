@@ -89,7 +89,7 @@ async function handleNewQuestion(client: Client, message: Message, question: str
 
   try {
     await collapsePreviousEmbed(client, thread);
-    const stream = streamAgentSession(question, 'discord');
+    const stream = streamAgentSession(question);
     const { sessionId } = await processStream(stream, thread);
     if (sessionId) {
       setSessionId(thread.id, sessionId);
@@ -164,7 +164,7 @@ async function handleDM(client: Client, message: Message): Promise<void> {
       await processStream(stream, channel);
     } else {
       console.log(`New DM conversation from ${message.author.tag}, start: ${startMsgId}`);
-      const stream = streamAgentSession(question, 'discord');
+      const stream = streamAgentSession(question);
       const result = await processStream(stream, channel);
       if (result.sessionId) {
         setSessionId(startMsgId, result.sessionId);

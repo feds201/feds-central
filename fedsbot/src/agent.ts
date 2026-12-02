@@ -21,11 +21,8 @@ const effortOverride = process.env.FEDSBOT_EFFORT as EffortLevel | undefined;
 const claudeMd = fs.readFileSync(path.join(repoRoot, 'CLAUDE.md'), 'utf8');
 const generalFedsbotPrompt = fs.readFileSync(path.join(promptDir, 'system-prompt-general.md'), 'utf8');
 const discordPrompt = fs.readFileSync(path.join(promptDir, 'system-prompt-discord.md'), 'utf8');
-const chatPrompt = fs.readFileSync(path.join(promptDir, 'system-prompt-chat.md'), 'utf8');
 
-export type UIType = 'discord' | 'chat';
-
-function getInitMessagePrefix(ui: UIType): string {
+function getInitMessagePrefix(): string {
   return `## CLAUDE.md:
 ${claudeMd}
 
@@ -34,7 +31,7 @@ ${claudeMd}
 ## SYSTEM PROMPT:
 ${generalFedsbotPrompt}
 
-${ui === 'chat' ? chatPrompt : discordPrompt}
+${discordPrompt}
 
 ---
 
@@ -82,7 +79,7 @@ function runAgent(prompt: string, resume?: string): AsyncIterable<SDKMessage> {
   return query({ prompt, options: getSessionOptions(resume) });
 }
 
-// --- Streaming variants (for web chat SSE) ---
+// --- Streaming variants ---
 
 export interface StreamEvent {
   type: 'session' | 'delta' | 'tool' | 'tool_progress' | 'tool_done' | 'result' | 'done' | 'error';
@@ -148,8 +145,7 @@ function* handleStreamMessage(msg: any): Generator<StreamEvent> {
 }
 
 export async function* streamAgentSession(
-  message: string,
-  ui: UIType = 'chat'
+  message: string
 ): AsyncGenerator<StreamEvent> {
   console.log(`[agent] Creating session... (API key in env: ${!!process.env.ANTHROPIC_API_KEY})`);
   const opts = getSessionOptions();
@@ -157,7 +153,7 @@ export async function* streamAgentSession(
   try {
     let sessionId = '';
     let sessionEmitted = false;
-    for await (const msg of runAgent(getInitMessagePrefix(ui) + message)) {
+    for await (const msg of runAgent(getInitMessagePrefix() + message)) {
       sessionId = (msg as any).session_id ?? sessionId;
 
       if (sessionId && !sessionEmitted) {
