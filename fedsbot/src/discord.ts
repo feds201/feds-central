@@ -8,6 +8,7 @@ import {
 } from 'discord.js';
 import { streamAgentSession, streamResumeAgentSession, StreamEvent } from './agent.js';
 import { getSessionId, setSessionId } from './sessions.js';
+import { formatSender } from './sender.js';
 import {
   buildEmbed,
   buildCompactEmbed,
@@ -79,6 +80,23 @@ export function createDiscordBot(token: string): Client {
   return client;
 }
 
+// Server nickname when we can get it: from the message in a server, or by looking the user up
+// in the bot's servers for a DM. Falls back to their display name, then username.
+async function senderLine(client: Client, message: Message): Promise<string> {
+  let nickname = message.member?.nickname ?? null;
+  if (!message.inGuild()) {
+    for (const guild of client.guilds.cache.values()) {
+      const member = await guild.members.fetch(message.author.id).catch(() => null);
+      if (member?.nickname) {
+        nickname = member.nickname;
+        break;
+      }
+    }
+  }
+  const { globalName, username, id } = message.author;
+  return formatSender({ nickname, globalName, username, id });
+}
+
 async function handleNewQuestion(client: Client, message: Message, question: string): Promise<void> {
   console.log(`New question from ${message.author.tag}: "${question.slice(0, 80)}"`);
 
@@ -89,7 +107,7 @@ async function handleNewQuestion(client: Client, message: Message, question: str
 
   try {
     await collapsePreviousEmbed(client, thread);
-    const stream = streamAgentSession(question);
+    const stream = streamAgentSession(`${await senderLine(client, message)}\n${question}`);
     const { sessionId } = await processStream(stream, thread);
     if (sessionId) {
       setSessionId(thread.id, sessionId);
@@ -114,7 +132,7 @@ async function handleFollowUp(
   try {
     const thread = message.channel as ThreadChannel;
     await collapsePreviousEmbed(client, thread);
-    const stream = streamResumeAgentSession(sessionId, question);
+    const stream = streamResumeAgentSession(sessionId, `${await senderLine(client, message)}\n${question}`);
     await processStream(stream, thread);
   } catch (err) {
     console.error('Error handling follow-up:', err);
@@ -157,14 +175,15 @@ async function handleDM(client: Client, message: Message): Promise<void> {
   try {
     const channel = message.channel as unknown as Sendable;
     await collapsePreviousEmbed(client, channel);
+    const tagged = `${await senderLine(client, message)}\n${question}`;
 
     if (sessionId) {
       console.log(`DM follow-up from ${message.author.tag}, session start: ${startMsgId}`);
-      const stream = streamResumeAgentSession(sessionId, question);
+      const stream = streamResumeAgentSession(sessionId, tagged);
       await processStream(stream, channel);
     } else {
       console.log(`New DM conversation from ${message.author.tag}, start: ${startMsgId}`);
-      const stream = streamAgentSession(question);
+      const stream = streamAgentSession(tagged);
       const result = await processStream(stream, channel);
       if (result.sessionId) {
         setSessionId(startMsgId, result.sessionId);

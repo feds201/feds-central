@@ -52,6 +52,8 @@ function getSessionOptions(resume?: string): Options {
     permissionMode: 'acceptEdits',
     // Don't load filesystem settings (user/project/CLAUDE.md); prompts are passed explicitly above
     settingSources: [],
+    // Keep session transcripts (our record of every conversation) for a year; the default is 30 days
+    settings: { cleanupPeriodDays: 365 },
     maxTurns: 15,
     resume,
     // Gate subagents with a PreToolUse hook (canUseTool isn't consulted for the Agent tool):
