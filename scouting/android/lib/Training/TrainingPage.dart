@@ -28,8 +28,34 @@ class TrainingPage extends StatefulWidget {
 
 class _TrainingPageState extends State<TrainingPage> {
   // ===== YOUR VARIABLES =====
+  bool LeftStartingZone= true;
+  bool climb= false;
+  bool defense = false;
+  bool reset= false;
+  String Gokula= 'not all three';
+  int countYes() {
+    int count = 0;
+    Gokula= 'not all three';
+    // if (LeftStartingZone== true){
+    //
+    if (LeftStartingZone == true) {
+      count++;
+    }
+    if (climb == true) {
+      count ++;
+    }
+    if (defense == true) {
+      count ++;
+    }
+    if(count==3){
+      Gokula='All three!';
+    }
+
+    return (count);
+  }
 
   @override
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Training Page')),
@@ -45,6 +71,39 @@ class _TrainingPageState extends State<TrainingPage> {
 
             // ===== LESSON 6: TRUE / FALSE =====
 
+
+
+
+            buildCheckBoxFull('climb', climb, (bool value) {
+              setState(() {
+                climb = value;
+              });
+            }),
+
+            buildCheckBoxFull('defense', defense, (bool value) {
+              setState(() {
+                defense = value;
+
+
+
+
+              });
+            }),
+            buildCheckBoxFull('LeftStartingZone', LeftStartingZone, (bool value){
+              setState(() {
+                LeftStartingZone=value;
+              });
+            }),
+            Text("Yes answers: " + countYes().toString()),
+            Text(Gokula),
+            buildCheckBoxFull('reset', reset, (bool value){
+              setState(() {
+                climb=reset;
+                LeftStartingZone=reset;
+                defense=reset;
+
+              });
+            }),
             // ===== LESSON 7: COUNTERS =====
 
             // ===== LESSON 8: CHECKLIST =====
