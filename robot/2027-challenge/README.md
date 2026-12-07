@@ -26,7 +26,7 @@ Test report is generated at `build/reports/tests/test/index.html`.
 There is one laptop at the fixture, the shop laptop. It is the only thing that can enable the robot, so that is where you deploy from.
 
 1. On your own laptop, commit and push your branch.
-2. On the shop laptop, open the `feds-central` folder in 2026 WPILib VS Code.
+2. On the shop laptop, open the `feds-central/robot/2027-challenge` folder in 2026 WPILib VS Code. Open that folder itself, not the top of the repo, or the deploy command won't find the project.
 3. In its terminal, get your branch:
    ```
    git fetch
