@@ -20,3 +20,23 @@ Run from the `robot/2027-challenge/` directory.
 | `./gradlew dependencies` | Display all project dependencies |
 
 Test report is generated at `build/reports/tests/test/index.html`.
+
+## Running on the fixture
+
+There is one laptop at the fixture, the shop laptop. It is the only thing that can enable the robot, so that is where you deploy from.
+
+1. On your own laptop, commit and push your branch.
+2. On the shop laptop, open the `feds-central` folder in 2026 WPILib VS Code.
+3. In its terminal, get your branch:
+   ```
+   git fetch
+   git checkout bot-challenge-X
+   git pull
+   ```
+4. Deploy: press Ctrl+Shift+P and run `WPILib: Deploy Robot Code`. Wait for it to say the build was successful.
+5. Open FRC Driver Station. Wait for Communications and Robot Code to turn green.
+6. Make sure everyone is clear of the rollers, then click Enable. Enter disables. Space is the emergency stop.
+
+Don't edit code on the shop laptop. Fix it on yours, push, and pull again. If you leave changes on it, the next group can't switch to their branch.
+
+The robot code writes its log files to a USB stick plugged into the roboRIO. Leave the stick in.
