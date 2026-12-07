@@ -134,6 +134,9 @@ public class Robot extends LoggedRobot {
     }
 
     m_robotContainer = new RobotContainer();
+
+    // Start with "not jammed" so the dashboard shows it from the moment the code starts
+    JamIndicator.setJammed(false);
   }
 
   @Override

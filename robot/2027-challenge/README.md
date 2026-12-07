@@ -21,6 +21,18 @@ Run from the `robot/2027-challenge/` directory.
 
 Test report is generated at `build/reports/tests/test/index.html`.
 
+## Showing a stuck cone
+
+The mentors' dashboard has a light that turns red when your code decides the cone is stuck. Tell it with this call, which every group uses:
+
+```java
+JamIndicator.setJammed(true);   // the cone is stuck
+JamIndicator.setJammed(false);  // it is not stuck any more
+```
+
+- It lives in `src/main/java/frc/robot/JamIndicator.java`.
+- Don't rename it or change what it publishes, or the dashboard won't see your robot.
+
 ## Running on the fixture
 
 There is one laptop at the fixture, the shop laptop. It is the only thing that can enable the robot, so that is where you deploy from.
