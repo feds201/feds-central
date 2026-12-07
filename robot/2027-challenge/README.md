@@ -33,6 +33,61 @@ JamIndicator.setJammed(false);  // it is not stuck any more
 - It lives in `src/main/java/frc/robot/JamIndicator.java`.
 - Don't rename it or change what it publishes, or the dashboard won't see your robot.
 
+## The dashboard
+
+`src/main/deploy/elastic-layout.json` is a layout for the Elastic dashboard. In Elastic, open it with File > Open Layout. It works with the simulator and with the real robot, and it has two things on it:
+
+- The JAMMED light, which follows `JamIndicator.setJammed(...)`.
+- A graph of your motor current. It stays empty until your code logs the current under this exact name, every loop:
+
+```java
+Logger.recordOutput("EndEffector/StatorCurrentAmps", motor.getStatorCurrent().getValueAsDouble());
+```
+
+## Trying your code without the robot
+
+The simulator runs your code on your laptop with a pretend motor, a pretend cone and a pretend Limelight. Use it to check your logic before your turn at the fixture.
+
+Set it up once. Where you create your motor, hand it to the simulator:
+
+```java
+motor = new TalonFX(...);
+ChallengeSim.attach(motor);
+```
+
+To run it:
+
+1. In VS Code press Ctrl+Shift+P and run `WPILib: Simulate Robot Code`. Tick `Sim GUI` if it asks. From a terminal it is `./gradlew simulateJava`.
+2. In the window that opens, find `Robot State` and click `Teleoperated`. That is the same as Enable.
+3. Keep the simulator window in front. It only hears your keyboard while it is the active window.
+
+The keyboard is the controller:
+
+| Key | What it is |
+|---|---|
+| `x` `y` `a` `b` | The X, Y, A and B buttons |
+| `t` | Right trigger (RT) |
+| `r` | Right bumper (RB) |
+| `l` | Left trigger (LT) |
+| `c` | Put in a game piece. Press again to swap: cone, cube, nothing |
+| up / down arrow | Slide the cone toward the rollers / away from them |
+| `j` | Put a crooked cone on the rollers. It gets stuck partway in |
+
+What you will see:
+
+- The rollers, with spokes that turn when your motor runs.
+- An orange cone. `c` puts it 3 inches from the rollers; the rollers can't grab it until you slide it in with the up arrow. It turns red when it is the crooked one.
+- A red line where the cone stops. When the cone gets there it stops the rollers, and the motor current jumps, like on the real thing.
+- A `JammedLight` square that turns red when your code calls `JamIndicator.setJammed(true)`.
+
+What the pretend hardware does:
+
+- Positive volts pull the cone in.
+- Your motor's position, velocity and stator current read like the real ones. Read them the normal way, from your `TalonFX`.
+- The pretend Limelight is named `limelight`. It sees AprilTag 31 while the cone is outside the rollers, and reports how far away it is.
+
+The numbers in the simulator are not the real robot's numbers. The pretend rollers have no friction, so the current while a cone is moving reads about 0, and the real rollers won't. Use the simulator to check that your code does the right things in the right order. Find your real numbers at the fixture.
+
 ## Running on the fixture
 
 There is one laptop at the fixture, the shop laptop. It is the only thing that can enable the robot, so that is where you deploy from.

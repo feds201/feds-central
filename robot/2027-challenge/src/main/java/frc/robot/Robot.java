@@ -143,6 +143,9 @@ public class Robot extends LoggedRobot {
   public void robotPeriodic() {
     CommandScheduler.getInstance().run();
 
+    // Runs the simulator's pretend hardware and draws the rollers (see ChallengeSim.java)
+    ChallengeSim.update();
+
     // TODO: impl me - if you mark a class with @Logged (WPILib Epilogue), tick it here so it
     // publishes to NetworkTables, eg:
     // var backend = Epilogue.getConfig().backend;
