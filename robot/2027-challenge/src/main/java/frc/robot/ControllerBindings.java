@@ -15,7 +15,8 @@ public class ControllerBindings {
       return; // nothing to bind before RobotContainer constructed
     }
 
-    // TODO: impl me - bind driver controller buttons to commands here
+    // TODO: impl me - bind your buttons to commands here.
+    // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.
   }
 
   public void setupOperatorBindings(CommandXboxController operator) {
@@ -24,6 +25,6 @@ public class ControllerBindings {
       return; // nothing to bind before RobotContainer constructed
     }
 
-    // TODO: impl me - bind operator controller buttons to commands here
+    // Not used in this challenge: there is no second controller at the fixture.
   }
 }
