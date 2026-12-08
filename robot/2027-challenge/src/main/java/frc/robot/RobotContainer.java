@@ -4,14 +4,18 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.EndEffector;
 
 public class RobotContainer extends ControllerBindings {
   private static RobotContainer instance;
+  private static EndEffector endEffector = new EndEffector();
 
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController operaterController = new CommandXboxController(1);
 
   // TODO: impl me - create your subsystems here
+
+
 
   public static RobotContainer getInstance() {
     return instance;
@@ -19,6 +23,13 @@ public class RobotContainer extends ControllerBindings {
 
   public CommandXboxController getDriverController() {
     return controller;
+  }
+
+  public void setupDriveBindings(CommandXboxController driver) {
+    // Implementation for drive bindings
+    driver.rightTrigger()
+        .whileTrue(endEffector.setEndEffectorState(EndEffector.EndEffectorState.INTAKECONE));
+
   }
 
   public CommandXboxController getOperatorController() {

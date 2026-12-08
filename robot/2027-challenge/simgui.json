@@ -6,15 +6,20 @@
       "/SmartDashboard/JammedLight": "Mechanism2d"
     },
     "windows": {
-      "/AdvantageKit/RealOutputs/EndEffector/Mechanism": {
-        "window": {
-          "visible": true
-        }
-      },
       "/SmartDashboard/JammedLight": {
         "window": {
           "visible": true
         }
+      }
+    }
+  },
+  "NetworkTables": {
+    "transitory": {
+      "AdvantageKit": {
+        "DriverStation": {
+          "open": true
+        },
+        "open": true
       }
     }
   },
