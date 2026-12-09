@@ -16,7 +16,8 @@ import frc.robot.ChallengeSim;
 
 
 public class EndEffector extends SubsystemBase {
-  EndEffectorState endEffectorState;
+  EndEffectorState endEffectorState = EndEffectorState.IDLE;
+  private TalonFX motor;
 
 
 
@@ -40,7 +41,7 @@ public class EndEffector extends SubsystemBase {
   /** Creates a new EndEffector. */
 
   public EndEffector() {
-    TalonFX motor = new TalonFX(1);
+    motor = new TalonFX(1); // change deviceID
     ChallengeSim.attach(motor);
   }
 
@@ -49,13 +50,36 @@ public class EndEffector extends SubsystemBase {
 
     switch (endEffectorState) {
       case INTAKING_CONE:
+        setMotorVoltage(endEffectorState.getStateVolts());
+        break;
 
+      case OUTTAKING_CONE:
+        setMotorVoltage(endEffectorState.getStateVolts());
+        break;
+
+      case INTAKING_CUBE:
+        setMotorVoltage(endEffectorState.getStateVolts());
+        break;
+
+      case OUTTAKING_CUBE:
+        setMotorVoltage(endEffectorState.getStateVolts());
+        break;
+
+      case IDLE:
+        stopMotor();
+        break;
     }
   }
 
-  public void setMotorVoltage(double volt){
+  public void setMotorVoltage(Voltage volt) {
     motor.setControl(new VoltageOut(volt));
   }
+
+  public void stopMotor() {
+    motor.setVoltage(0.0);
+  }
+
+
 
   public Command setStateCommand(EndEffectorState endEffectorState) {
     return new InstantCommand(() -> setEndEffectorState(endEffectorState));
