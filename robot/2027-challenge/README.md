@@ -82,15 +82,17 @@ What you will see:
 
 What the pretend hardware does:
 
-- Positive volts pull the cone in.
+- Positive volts pull the cone in. The cube goes the opposite way, like on the real end effector: negative volts pull it in.
+- If you set your motor to Inverted, the simulator follows it.
 - Your motor's position, velocity and stator current read like the real ones. Read them the normal way, from your `TalonFX`.
-- The pretend Limelight is named `limelight`. It sees AprilTag 31 while the cone is outside the rollers, and reports how far away it is.
+- The pretend Limelight is named `limelight`. It sees AprilTag 23 while the cone is outside the rollers, and reports how far away it is.
+- The gear ratio, roller size, tag number and Limelight name are in `ChallengeConstants.java`. Use them in your code if you like.
 
-The numbers in the simulator are not the real robot's numbers. The pretend rollers have no friction, so the current while a cone is moving reads about 0, and the real rollers won't. Use the simulator to check that your code does the right things in the right order. Find your real numbers at the fixture.
+The numbers in the simulator are not the real robot's numbers. The pretend motor, rollers and cone are set up from a few measurements of the mentors' end effector, and yours will be different. Use the simulator to check that your code does the right things in the right order. Find your real numbers at the fixture.
 
 ## Running on the fixture
 
-There is one laptop at the fixture, the shop laptop. It is the only thing that can enable the robot, so that is where you deploy from.
+There is a laptop at the fixture that is already set up, the shop laptop. These are the steps for using it. You can also deploy and drive from your own laptop; the challenge doc says how to set that up.
 
 1. On your own laptop, commit and push your branch.
 2. On the shop laptop, open the `feds-central/robot/2027-challenge` folder in 2026 WPILib VS Code. Open that folder itself, not the top of the repo, or the deploy command won't find the project.
