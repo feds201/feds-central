@@ -1,6 +1,8 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.EndEffector;
+import frc.robot.subsystems.EndEffector.EndEffectorState;
 
 /**
  * Helper that wires controller buttons to subsystem commands. Dependencies (controllers and
@@ -25,6 +27,12 @@ public class ControllerBindings {
       return; // nothing to bind before RobotContainer constructed
     }
 
+    CommandXboxController driver;
+    driver.x().onTrue(setStateCommand(EndEffectorState.CONEIN));
+
     // Not used in this challenge: there is no second controller at the fixture.
   }
+
+
+
 }

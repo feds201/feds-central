@@ -7,18 +7,23 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.Volts;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.ChallengeSim;
 
 
 public class EndEffector extends SubsystemBase {
   private final int motorId = 12;
   private EndEffectorState currentState;
   private final TalonFX motor;
+  private EndEffectorState endEffectorState;
 
   /** Creates a new EndEffector. */
   public EndEffector() {
     currentState = EndEffectorState.DEFAULT;
     motor = new TalonFX(motorId);
+    ChallengeSim.attach(motor);
 
   }
 
@@ -34,8 +39,21 @@ public class EndEffector extends SubsystemBase {
 
   }
 
-  public void setEndEffectorState(EndEffectorState state) {
-    currentState = state;
+  // public void setEndEffectorState(EndEffectorState state) {
+  // currentState = state;
+  // }
+
+  public Command setStateCommand(EndEffectorState endEffectorState) {
+    return new InstantCommand(() -> setEndEffectorState(endEffectorState));
+
+  }
+
+  public void setEndEffectorState(EndEffectorState endEffectorState) {
+    this.endEffectorState = endEffectorState;
+  }
+
+  public void setMotorVoltage() {
+
   }
 
   @Override
