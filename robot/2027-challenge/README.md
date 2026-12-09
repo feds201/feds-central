@@ -85,8 +85,7 @@ What the pretend hardware does:
 - Positive volts pull the cone in. The cube goes the opposite way, like on the real end effector: negative volts pull it in.
 - If you set your motor to Inverted, the simulator follows it.
 - Your motor's position, velocity and stator current read like the real ones. Read them the normal way, from your `TalonFX`.
-- The pretend Limelight is named `limelight`. It sees AprilTag 23 while the cone is outside the rollers, and reports how far away it is.
-- The gear ratio, roller size, tag number and Limelight name are in `ChallengeConstants.java`. Use them in your code if you like.
+- The pretend Limelight sees AprilTag 23 while the cone is outside the rollers, and reports how far away it is.
 
 The numbers in the simulator are not the real robot's numbers. The pretend motor, rollers and cone are set up from a few measurements of the mentors' end effector, and yours will be different. Use the simulator to check that your code does the right things in the right order. Find your real numbers at the fixture.
 

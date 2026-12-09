@@ -12,7 +12,9 @@ public final class ChallengeConstants {
   /** The AprilTag taped to the cone. */
   public static final int CONE_TAG_ID = 23;
   /** Name of the Limelight, as set in its own settings page. */
-  public static final String LIMELIGHT_NAME = "limelight";
+  public static final String LIMELIGHT_NAME = "limelight-three";
+  /** CAN ID of the end effector's motor. The simulator only works with a motor at this ID. */
+  public static final int MOTOR_CAN_ID = 61;
 
   private ChallengeConstants() {}
 }
