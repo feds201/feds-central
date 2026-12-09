@@ -41,7 +41,7 @@ public class EndEffector extends SubsystemBase {
   /** Creates a new EndEffector. */
 
   public EndEffector() {
-    motor = new TalonFX(1); // change deviceID
+    motor = new TalonFX(61); // change deviceID
     ChallengeSim.attach(motor);
   }
 
