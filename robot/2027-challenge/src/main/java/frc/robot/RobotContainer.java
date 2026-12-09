@@ -49,6 +49,16 @@ public class RobotContainer extends ControllerBindings {
             Commands.waitSeconds(1),
             (endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE))));
 
+    if (EndEffector.getCurrent().getValueAsDouble() > 10.0) // HOWWWW, want to check current
+                                                            // confused how
+    {
+      driver.rightTrigger()
+          .onTrue(Commands.sequence(
+              endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.OUTTAKECONE),
+              Commands.waitSeconds(1),
+              (endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE))));
+    }
+
   }
 
 
