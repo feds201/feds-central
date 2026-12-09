@@ -6,12 +6,15 @@
 package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Volts; // riuhgiur3hgi3ureguirehgiuu
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.ChallengeSim;
+import frc.robot.JamIndicator;
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -21,7 +24,9 @@ import frc.robot.ChallengeSim;
 public class EndEffector extends SubsystemBase {
 
   private EndEffectorState endEffectorState = EndEffectorState.IDLE;
-  private TalonFX motor;
+  private static TalonFX motor;
+  double current = motor.getStatorCurrent().getValueAsDouble();
+
 
   /** Creates a new EndEffector. */
   public EndEffector() {
@@ -85,10 +90,18 @@ public class EndEffector extends SubsystemBase {
 
     // // This method will be called once per scheduler run
     // }
+    if (endEffectorState == EndEffectorState.INTAKECONE) {
+      if (motor.getStatorCurrent().getValueAsDouble() > 10.0) {
+        JamIndicator.setJammed(true);
+        setEndEffectorState(EndEffectorState.OUTTAKECONE);
+      } else {
+        JamIndicator.setJammed(false);
+      }
+    }
   }
 
-
-  public boolean hasGamePiece(boolean hasGamePiece) {
-    return hasGamePiece;
+  public static StatusSignal<Current> getCurrent() {
+    return motor.getSupplyCurrent();
   }
+
 }
