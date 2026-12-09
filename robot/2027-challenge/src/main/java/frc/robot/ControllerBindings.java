@@ -37,6 +37,12 @@ public class ControllerBindings {
     controller.y().whileTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
     controller.y().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
 
+    controller.a().whileTrue(endEffector.setStateCommand(EndEffectorState.INTAKING_CUBE));
+    controller.a().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
+
+    controller.b().whileTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CUBE));
+    controller.b().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
+
 
 
   }
