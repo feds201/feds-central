@@ -7,6 +7,7 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.Volts;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.Voltage;
+import com.ctre.phoenix6.controls.VoltageOut;
 import edu.wpi.first.wpilibj.motorcontrol.MotorController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -50,6 +51,10 @@ public class EndEffector extends SubsystemBase {
       case INTAKING_CONE:
 
     }
+  }
+
+  public void setMotorVoltage(double volt){
+    motor.setControl(new VoltageOut(volt));
   }
 
   public Command setStateCommand(EndEffectorState endEffectorState) {
