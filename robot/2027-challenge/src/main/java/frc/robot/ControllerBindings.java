@@ -11,11 +11,21 @@ import frc.robot.subsystems.EndEffector.EndEffectorState;
  */
 public class ControllerBindings {
 
+
+
   public void setupDriveBindings(CommandXboxController driver) {
     var container = RobotContainer.getInstance();
     if (container == null) {
       return; // nothing to bind before RobotContainer constructed
+
     }
+    EndEffector endEffector = new EndEffector();
+
+
+    driver.x().whileTrue(endEffector.setStateCommand(EndEffectorState.CONEIN));
+    driver.y().whileTrue(endEffector.setStateCommand(EndEffectorState.CONEOUT));
+    driver.a().onTrue(endEffector.setStateCommand(EndEffectorState.PULLCONEIN));
+    driver.b().onTrue(endEffector.setStateCommand(EndEffectorState.EJECT));
 
     // TODO: impl me - bind your buttons to commands here.
     // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.
@@ -27,8 +37,11 @@ public class ControllerBindings {
       return; // nothing to bind before RobotContainer constructed
     }
 
+<<<<<<< HEAD
     CommandXboxController driver;
     //driver.x().onTrue(setStateCommand(EndEffectorState.CONEIN));
+=======
+>>>>>>> cc691d99b80b02676b7cf170ab21dff47bf4d6dd
 
     // Not used in this challenge: there is no second controller at the fixture.
   }
