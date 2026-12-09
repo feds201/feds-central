@@ -13,24 +13,28 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.ChallengeSim;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import frc.robot.ChallengeSim;
+
 
 public class EndEffector extends SubsystemBase {
 
-  EndEffectorState endEffectorState;
+  private EndEffectorState endEffectorState = EndEffectorState.IDLE;
+  private TalonFX motor;
 
   /** Creates a new EndEffector. */
   public EndEffector() {
-    TalonFX motor = new TalonFX(1);
+    motor = new TalonFX(1);
     ChallengeSim.attach(motor);
 
   }
 
   public enum EndEffectorState {
-    INTAKECONE(Volts.of(6.0)), INTAKECUBE(Volts.of(3.0)), OUTTAKECONE(Volts.of(7.0)), OUTTAKECUBE(
-        Volts.of(4.0)), IDLE(Volts.of(0.0));
+    INTAKECONE(Volts.of(6.0)), INTAKECUBE(Volts.of(3.0)), OUTTAKECONE(Volts.of(-6.0)), OUTTAKECUBE(
+        Volts.of(-3.0)), IDLE(Volts.of(0.0));
 
-    public Voltage volts;
+    private final Voltage volts;
 
     EndEffectorState(Voltage volts) {
       this.volts = volts;
@@ -45,39 +49,42 @@ public class EndEffector extends SubsystemBase {
 
   public void setEndEffectorState(EndEffectorState state) {
     this.endEffectorState = state;
+    motor.setControl(new VoltageOut(state.getStateVolts()));
   }
 
   public Command setEndEffectorStateCommand(EndEffectorState state) {
     return Commands.run(() -> setEndEffectorState(state));
   }
 
+  public Command setEndEffectorStateCommandOnce(EndEffectorState state) {
+    return Commands.runOnce(() -> setEndEffectorState(state));
+  }
+
 
   @Override
   public void periodic() {
+    // while (endEffectorState != EndEffectorState.IDLE) {
+    // switch (endEffectorState) {
+    // case INTAKECONE:
+    // // code block
+    // setEndEffectorState(EndEffectorState.INTAKECONE);
+    // break;
+    // case INTAKECUBE:
+    // // code block
+    // setEndEffectorState(EndEffectorState.INTAKECUBE);
+    // break;
+    // case OUTTAKECONE:
+    // setEndEffectorState(EndEffectorState.OUTTAKECONE);
+    // // code block
+    // break;
+    // case OUTTAKECUBE:
+    // setEndEffectorState(EndEffectorState.OUTTAKECUBE);
+    // // code block
+    // break;
+    // }
 
-    endEffectorState = EndEffectorState.IDLE;
-    while (endEffectorState != EndEffectorState.IDLE) {
-      switch (endEffectorState) {
-        case INTAKECONE:
-          // code block
-          setEndEffectorState(EndEffectorState.INTAKECONE);
-          break;
-        case INTAKECUBE:
-          // code block
-          setEndEffectorState(EndEffectorState.INTAKECUBE);
-          break;
-        case OUTTAKECONE:
-          setEndEffectorState(EndEffectorState.OUTTAKECONE);
-          // code block
-          break;
-        case OUTTAKECUBE:
-          setEndEffectorState(EndEffectorState.OUTTAKECUBE);
-          // code block
-          break;
-      }
-
-      // This method will be called once per scheduler run
-    }
+    // // This method will be called once per scheduler run
+    // }
   }
 
 

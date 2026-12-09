@@ -3,14 +3,15 @@
 // the WPILib BSD license file in the root directory of this project.
 package frc.robot;
 
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.EndEffector;
+import frc.robot.subsystems.EndEffector.EndEffectorState;
 
 public class RobotContainer extends ControllerBindings {
   private static RobotContainer instance;
 
   private final CommandXboxController controller = new CommandXboxController(0);
-  private final CommandXboxController operaterController = new CommandXboxController(1);
 
   // TODO: impl me - create your subsystems here
 
@@ -30,26 +31,29 @@ public class RobotContainer extends ControllerBindings {
     // Implementation for drive bindings
     driver.x()
         .whileTrue(endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.INTAKECONE));
+    driver.x().onFalse(endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.IDLE));
 
     driver.y().whileTrue(
         endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.OUTTAKECONE));
+    driver.y().onFalse(endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.IDLE));
 
     driver.a()
-        .whileTrue(endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.INTAKECUBE));
+        .onTrue(Commands.sequence(
+            endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.INTAKECONE),
+            Commands.waitSeconds(1),
+            (endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE))));
 
-    driver.b().whileTrue(
-        endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.OUTTAKECUBE));
+    driver.b()
+        .onTrue(Commands.sequence(
+            endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.OUTTAKECONE),
+            Commands.waitSeconds(1),
+            (endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE))));
 
   }
 
-  public CommandXboxController getOperatorController() {
-    return operaterController;
-  }
 
   public RobotContainer() {
     instance = this;
-
     setupDriveBindings(controller);
-    setupOperatorBindings(operaterController);
   }
 }
