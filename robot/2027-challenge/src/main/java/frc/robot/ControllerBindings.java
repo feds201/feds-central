@@ -28,7 +28,7 @@ public class ControllerBindings {
     }
 
     CommandXboxController driver;
-    driver.x().onTrue(setStateCommand(EndEffectorState.CONEIN));
+    //driver.x().onTrue(setStateCommand(EndEffectorState.CONEIN));
 
     // Not used in this challenge: there is no second controller at the fixture.
   }
