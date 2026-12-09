@@ -8,12 +8,13 @@ import frc.robot.subsystems.EndEffector;
 
 public class RobotContainer extends ControllerBindings {
   private static RobotContainer instance;
-  private static EndEffector endEffector = new EndEffector();
 
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController operaterController = new CommandXboxController(1);
 
   // TODO: impl me - create your subsystems here
+
+  private static EndEffector endEffector = new EndEffector();
 
 
 
@@ -27,8 +28,17 @@ public class RobotContainer extends ControllerBindings {
 
   public void setupDriveBindings(CommandXboxController driver) {
     // Implementation for drive bindings
-    driver.rightTrigger()
-        .whileTrue(endEffector.setEndEffectorState(EndEffector.EndEffectorState.INTAKECONE));
+    driver.x()
+        .whileTrue(endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.INTAKECONE));
+
+    driver.y().whileTrue(
+        endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.OUTTAKECONE));
+
+    driver.a()
+        .whileTrue(endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.INTAKECUBE));
+
+    driver.b().whileTrue(
+        endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.OUTTAKECUBE));
 
   }
 

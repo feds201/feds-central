@@ -38,12 +38,17 @@ public class EndEffector extends SubsystemBase {
 
     public Voltage getStateVolts() {
       return volts;
-
     }
   }
 
-  public Command setEndEffectorState(EndEffectorState state) {
-    return Commands.runOnce(() -> setEndEffectorState(state));
+
+
+  public void setEndEffectorState(EndEffectorState state) {
+    this.endEffectorState = state;
+  }
+
+  public Command setEndEffectorStateCommand(EndEffectorState state) {
+    return Commands.run(() -> setEndEffectorState(state));
   }
 
 
@@ -73,5 +78,10 @@ public class EndEffector extends SubsystemBase {
 
       // This method will be called once per scheduler run
     }
+  }
+
+
+  public boolean hasGamePiece(boolean hasGamePiece) {
+    return hasGamePiece;
   }
 }
