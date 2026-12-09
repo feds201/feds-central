@@ -25,27 +25,27 @@
   "Window": {
     "###/AdvantageKit/RealOutputs/EndEffector/Mechanism": {
       "Collapsed": "0",
-      "Pos": "118,69",
+      "Pos": "403,68",
       "Size": "513,468"
     },
     "###/SmartDashboard/JammedLight": {
       "Collapsed": "0",
-      "Pos": "1368,427",
+      "Pos": "1628,436",
       "Size": "379,203"
     },
     "###FMS": {
       "Collapsed": "0",
-      "Pos": "5,555",
+      "Pos": "-10,517",
       "Size": "244,244"
     },
     "###Joysticks": {
       "Collapsed": "0",
-      "Pos": "245,746",
-      "Size": "1156,218"
+      "Pos": "336,734",
+      "Size": "1156,110"
     },
     "###NetworkTables": {
       "Collapsed": "0",
-      "Pos": "630,25",
+      "Pos": "970,49",
       "Size": "640,672"
     },
     "###NetworkTables Info": {
@@ -60,12 +60,12 @@
     },
     "###System Joysticks": {
       "Collapsed": "0",
-      "Pos": "-72,353",
+      "Pos": "-16,742",
       "Size": "273,290"
     },
     "###Timing": {
       "Collapsed": "0",
-      "Pos": "5,146",
+      "Pos": "-4,192",
       "Size": "316,244"
     },
     "Debug##Default": {

@@ -24,7 +24,7 @@ public class EndEffector extends SubsystemBase {
   public enum EndEffectorState {
 
     INTAKING_CONE(Volts.of(6)), OUTTAKING_CONE(Volts.of(-6)), INTAKING_CUBE(
-        Volts.of(8)), OUTTAKING_CUBE(Volts.of(-8)), IDLE(Volts.of(0));
+        Volts.of(-8)), OUTTAKING_CUBE(Volts.of(8)), IDLE(Volts.of(0));
 
     public Voltage volts;
 

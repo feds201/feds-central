@@ -4,6 +4,10 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.EndEffector;
 import frc.robot.subsystems.EndEffector.EndEffectorState;
+// import lombok.experimental.var;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.WaitCommand;
+import edu.wpi.first.wpilibj2.command.Command;
 
 /**
  * Helper that wires controller buttons to subsystem commands. Dependencies (controllers and
@@ -12,8 +16,7 @@ import frc.robot.subsystems.EndEffector.EndEffectorState;
  */
 public class ControllerBindings {
 
-  EndEffector endEffector = new EndEffector();
-  XboxController controller = new XboxController(0); // change
+
 
   public void setupDriveBindings(CommandXboxController driver) {
     var container = RobotContainer.getInstance();
@@ -21,17 +24,18 @@ public class ControllerBindings {
       return; // nothing to bind before RobotContainer constructed
     }
 
+    EndEffector endEffector = new EndEffector();
+    CommandXboxController controller = new CommandXboxController(0);
+
+
     // TODO: impl me - bind your buttons to commands here.
     // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.
 
-    if (controller.getXButton() == true) {
-      endEffector.setEndEffectorState(EndEffectorState.INTAKING_CONE);
-    }
+    controller.x().whileTrue(endEffector.setStateCommand(EndEffectorState.INTAKING_CONE));
+    controller.x().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
 
-
-    if (controller.getYButton() == true) {
-      endEffector.setEndEffectorState(EndEffectorState.OUTTAKING_CONE);
-    }
+    controller.y().whileTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
+    controller.y().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
 
 
 
