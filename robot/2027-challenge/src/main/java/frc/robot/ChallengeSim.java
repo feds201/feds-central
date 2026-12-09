@@ -44,6 +44,12 @@ public final class ChallengeSim {
 
   /** Call this once, right after you create your motor. */
   public static void attach(TalonFX motor) {
+    if (RobotBase.isSimulation() && motor.getDeviceID() != ChallengeConstants.MOTOR_CAN_ID) {
+      DriverStation.reportError("ChallengeSim: the motor you gave it has CAN ID "
+          + motor.getDeviceID() + ", which is not the end effector's motor. Nothing will move.",
+          false);
+      return;
+    }
     instance = new ChallengeSim(motor);
   }
 
