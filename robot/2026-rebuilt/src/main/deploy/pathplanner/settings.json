@@ -8,11 +8,12 @@
     "CenterWait",
     "CircleCenter",
     "DoublePassTest",
+    "FollowCenter",
     "GriefAuto",
     "LeftTrenchBumpShoot",
     "MidIntakeToLeftBump",
     "MidIntakeToRightBump",
-    "FollowCenter",
+    "Clifford_Auto",
     "RightBumpToOutpost",
     "TestAutos",
     "Trenches"
