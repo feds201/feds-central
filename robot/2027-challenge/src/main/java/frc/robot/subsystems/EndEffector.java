@@ -12,12 +12,15 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.ChallengeSim;
+import frc.robot.JamIndicator;
+import edu.wpi.first.wpilibj.Timer;
 
 
 public class EndEffector extends SubsystemBase {
-  private final int motorId = 12;
+  private final int motorId = 61;
   private final TalonFX motor;
   private EndEffectorState endEffectorState;
+  private final Timer timer = new Timer();
 
   /** Creates a new EndEffector. */
   public EndEffector() {
@@ -29,7 +32,8 @@ public class EndEffector extends SubsystemBase {
 
   public enum EndEffectorState {
     CONEIN(Volts.of(2)), CONEOUT(Volts.of(-2)), PULLCONEIN(Volts.of(2)), CUBEIN(
-        Volts.of(3)), CUBEOUT(Volts.of(-3)), EJECT(Volts.of(-5)), DEFAULT(Volts.of(0));
+        Volts.of(3)), CUBEOUT(
+            Volts.of(-3)), EJECT(Volts.of(-5)), DEFAULT(Volts.of(0)), CROOKEDCONE(Volts.of(2));
 
     private final Voltage targetPosition;
 
@@ -61,19 +65,35 @@ public class EndEffector extends SubsystemBase {
 
     switch (endEffectorState) {
       case CONEIN:
-        setMotorVoltage(10);
+        setMotorVoltage(2);
+        break;
       case CONEOUT:
-        setMotorVoltage(-10);
+        setMotorVoltage(-2);
+        break;
       case PULLCONEIN:
-        setMotorVoltage(10);
+        setMotorVoltage(2);
+        if (timer.hasElapsed(1)) {
+          break;
+        }
+
+        break;
       case CUBEIN:
-        setMotorVoltage(10);
+        setMotorVoltage(2);
+        break;
       case CUBEOUT:
-        setMotorVoltage(-10);
+        setMotorVoltage(-2);
+        break;
       case EJECT:
-        setMotorVoltage(-10);
+        setMotorVoltage(-2);
+        break;
+      // case CROOKEDCONE:
+      // if (JamIndicator) {
+      // setStateCommand(EndEffectorState.EJECT);
+      // }
+      // break;
       case DEFAULT:
         setMotorVoltage(0);
+        break;
 
 
 

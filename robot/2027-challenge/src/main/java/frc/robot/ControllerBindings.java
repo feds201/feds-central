@@ -26,6 +26,7 @@ public class ControllerBindings {
     driver.y().whileTrue(endEffector.setStateCommand(EndEffectorState.CONEOUT));
     driver.a().onTrue(endEffector.setStateCommand(EndEffectorState.PULLCONEIN));
     driver.b().onTrue(endEffector.setStateCommand(EndEffectorState.EJECT));
+    driver.rightTrigger().onTrue(endEffector.setStateCommand(EndEffectorState.CROOKEDCONE));
 
     // TODO: impl me - bind your buttons to commands here.
     // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.
