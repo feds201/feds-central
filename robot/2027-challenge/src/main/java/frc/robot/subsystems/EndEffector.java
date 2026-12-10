@@ -77,13 +77,14 @@ public class EndEffector extends SubsystemBase {
 
   @Override
   public void periodic() {
-    JamIndicator.setJammed(false);
 
     switch (endEffectorState) {
       case CONEIN:
+        JamIndicator.setJammed(false);
         setMotorVoltage(2);
         break;
       case PULLCONEIN:
+        JamIndicator.setJammed(false);
         setMotorVoltage(2);
         if (motor.getMotorVoltage().getValueAsDouble() <= 0.9) {
           motor.setVoltage(3 - motor.getMotorVoltage().getValueAsDouble());
@@ -93,22 +94,28 @@ public class EndEffector extends SubsystemBase {
 
         break;
       case EJECT:
+        JamIndicator.setJammed(false);
         setMotorVoltage(-2);
         SmartDashboard.putString("isHolding", "ejected");
         break;
       case CROOKEDCONE:
-        if ((motor.getPosition().getValueAsDouble() > 8)) {
-          setStateCommand(EndEffectorState.DEFAULT);
+        setMotorVoltage(2);
+        if ((motor.getPosition().getValueAsDouble() <= 8)) { // Record voltage drop when there is a
+                                                             // crooked cone in the rollers
+          JamIndicator.setJammed(true);
+          setEndEffectorState(EndEffectorState.EJECT);
         }
+
+        else {
+          JamIndicator.setJammed(false);
+        }
+
+
         break;
       case DEFAULT:
         setMotorVoltage(0);
         break;
-
-
-
     }
-
     // This method will be called once per scheduler run
   }
 }

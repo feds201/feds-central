@@ -4,6 +4,7 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.EndEffector;
 
 public class RobotContainer extends ControllerBindings {
   private static RobotContainer instance;
@@ -30,5 +31,10 @@ public class RobotContainer extends ControllerBindings {
 
     setupDriveBindings(controller);
     setupOperatorBindings(operaterController);
+  }
+
+  public EndEffector getEndEffector() {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'getEndEffector'");
   }
 }
