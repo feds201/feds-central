@@ -1,6 +1,8 @@
 package frc.robot;
 
 import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.Rotations;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
 
 /**
@@ -19,8 +21,10 @@ public final class RobotMap {
   }
 
   public static class RollerConstants {
-    public static final int kRollerMotorId = 20;
-    public static final Current rollerStallCurrent = Amps.of(10);
+    public static final int kRollerMotorId = 61;
+    public static final Current krollerStallCurrent = Amps.of(10);
+    public static final double krollerholdConeVoltage = 4.0; // Volts
+    public static final Angle kConeLengthRotations = Rotations.of(3);
   }
 
   // TODO: impl me - CAN IDs and constants go here

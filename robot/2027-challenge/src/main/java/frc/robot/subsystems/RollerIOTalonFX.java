@@ -13,6 +13,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.ChallengeSim;
 import frc.robot.RobotMap.*;
 
 public class RollerIOTalonFX implements RollerIO {
@@ -36,12 +37,13 @@ public class RollerIOTalonFX implements RollerIO {
     rollerMotorTemp = rollerMotor.getDeviceTemp();
 
     config = new TalonFXConfiguration();
-    config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+    config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     config.CurrentLimits.StatorCurrentLimitEnable = true;
-    config.CurrentLimits.StatorCurrentLimit = 30;
+    config.CurrentLimits.StatorCurrentLimit = 40;
 
     rollerMotor.getConfigurator().apply(config);
+    ChallengeSim.attach(rollerMotor);
 
     BaseStatusSignal.setUpdateFrequencyForAll(50, rollerMotorPosition, rollerMotorVelocity,
         rollerMotorAppliedVoltage, rollerMotorCurrent, rollerMotorTemp);

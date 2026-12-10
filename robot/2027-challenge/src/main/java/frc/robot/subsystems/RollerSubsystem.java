@@ -4,6 +4,7 @@
 
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Volt;
 import static edu.wpi.first.units.Units.Volts;
 import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.units.measure.Angle;
@@ -14,11 +15,14 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.RobotMap;
 
 public class RollerSubsystem extends SubsystemBase {
 
   public enum roller_state {
-    INTAKE_NORMAL(Volts.of(6)), INTAKE_REVERSE(Volts.of(-6)), STOP(Volts.of(0));
+    INTAKE_NORMAL(Volts.of(6)), INTAKE_REVERSE(Volts.of(-6)), STOP(Volts.of(0)), PULL_UNTIL_STALL(
+        Volts.of(6)), HOLD_CONE(
+            Volts.of(RobotMap.RollerConstants.krollerholdConeVoltage)), JAM_DETECT_IN(Volts.of(6));
 
     private final Voltage targetVoltage;
 
@@ -34,6 +38,7 @@ public class RollerSubsystem extends SubsystemBase {
   private RollerIO io = new RollerIOTalonFX();
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
   private roller_state currentState = roller_state.STOP;
+  private boolean jammed = false;
 
   /** Creates a new RollerSubsystem. */
   public RollerSubsystem(RollerIO io) {
@@ -44,7 +49,7 @@ public class RollerSubsystem extends SubsystemBase {
   @Override
   public void periodic() {
     io.updateInputs(inputs);
-    Logger.processInputs("Feeder", inputs);
+    Logger.processInputs("Roller", inputs);
 
     switch (currentState) {
       case INTAKE_NORMAL:
@@ -56,6 +61,14 @@ public class RollerSubsystem extends SubsystemBase {
 
       case STOP:
         break;
+
+      case HOLD_CONE:
+        break;
+
+      case PULL_UNTIL_STALL:
+        if (getCurrent().gte(RobotMap.RollerConstants.krollerStallCurrent)) {
+          setState(roller_state.HOLD_CONE);
+        }
     }
 
   }
