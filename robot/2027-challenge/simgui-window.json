@@ -6,13 +6,13 @@
     "GLOBAL": {
       "font": "Proggy Dotted",
       "fps": "120",
-      "height": "1094",
+      "height": "1081",
       "maximized": "1",
       "style": "0",
       "userScale": "2",
-      "width": "1920",
-      "xpos": "-95",
-      "ypos": "88"
+      "width": "937",
+      "xpos": "0",
+      "ypos": "34"
     }
   },
   "Table": {
@@ -45,7 +45,7 @@
     },
     "###NetworkTables": {
       "Collapsed": "0",
-      "Pos": "970,49",
+      "Pos": "1061,6",
       "Size": "640,672"
     },
     "###NetworkTables Info": {

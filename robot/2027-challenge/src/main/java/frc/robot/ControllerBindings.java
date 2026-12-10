@@ -40,13 +40,12 @@ public class ControllerBindings {
     controller.a().onTrue(endEffector.setStateCommand(EndEffectorState.AUTO_INTAKE));
     // controller.a().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
 
-    // controller.b().whileTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CUBE));
-    // controller.b().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
+    controller.b().onTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
 
     controller.rightTrigger()
-        .whileTrue(endEffector.setStateCommand(EndEffectorState.INTAKING_CUBE));
+        .whileTrue(endEffector.setStateCommand(EndEffectorState.HARD_LEVEL_INTAKE));
 
-
+    controller.rightTrigger().onFalse(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
 
   }
 

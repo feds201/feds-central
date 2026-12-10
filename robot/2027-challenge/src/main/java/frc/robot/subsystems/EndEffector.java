@@ -34,7 +34,8 @@ public class EndEffector extends SubsystemBase {
   public enum EndEffectorState {
 
     INTAKING_CONE(Volts.of(6)), OUTTAKING_CONE(Volts.of(-6)), INTAKING_CUBE(
-        Volts.of(-8)), OUTTAKING_CUBE(Volts.of(8)), IDLE(Volts.of(0)), AUTO_INTAKE(Volts.of(6));
+        Volts.of(-8)), OUTTAKING_CUBE(Volts.of(8)), IDLE(
+            Volts.of(0)), AUTO_INTAKE(Volts.of(6)), HARD_LEVEL_INTAKE(Volts.of(6));
 
     public Voltage volts;
 
@@ -69,11 +70,14 @@ public class EndEffector extends SubsystemBase {
   @Override
   public void periodic() {
     SmartDashboard.putString(getSubsystem(), "Not Holding");
+    // makes it so that there is a holding or not holding widget in SmartDashboard
     JamIndicator.setJammed(false);
     if (motor.getMotorVoltage().getValueAsDouble() <= 0.9) {
       cone_In = true;
+      // Tells that the cone is fully in the thing
     } else {
       SmartDashboard.putString(getSubsystem(), "Not Holding");
+      // re-sets it to Not Holding when the cone is removed
     }
 
     switch (endEffectorState) {
@@ -96,15 +100,6 @@ public class EndEffector extends SubsystemBase {
 
       case INTAKING_CUBE:
         setMotorVoltage(endEffectorState.getStateVolts());
-
-
-        if (motor.getStatorCurrent().getValueAsDouble() >= jamCurrentValue) {
-          JamIndicator.setJammed(true);
-          setEndEffectorState(EndEffectorState.OUTTAKING_CUBE);
-
-          timer.stop();
-          timer.reset();
-        }
         break;
 
       case OUTTAKING_CUBE:
@@ -124,8 +119,32 @@ public class EndEffector extends SubsystemBase {
         }
         break;
 
+      case HARD_LEVEL_INTAKE:
+        setMotorVoltage(endEffectorState.getStateVolts());
+        checkForJam();
 
+        if (checkForJam() == true) {
+          timer.start();
+
+          if (timer.hasElapsed(1)) {
+            setEndEffectorState(EndEffectorState.OUTTAKING_CONE);
+          }
+          timer.stop();
+          timer.restart();
+        }
     }
+
+
+  }
+
+  boolean checkForJam() {
+    if (motor.getStatorCurrent().getValueAsDouble() >= 0.9) {
+      JamIndicator.setJammed(true);
+      return true;
+    } else {
+      return false;
+    }
+
 
   }
 
