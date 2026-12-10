@@ -12,6 +12,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.motorcontrol.MotorController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -24,6 +25,7 @@ public class EndEffector extends SubsystemBase {
   EndEffectorState endEffectorState = EndEffectorState.IDLE;
   private TalonFX motor;
   private final double jamCurrentValue = 39.0;
+  private boolean cone_In = false;
 
   Timer timer = new Timer();
 
@@ -32,7 +34,7 @@ public class EndEffector extends SubsystemBase {
   public enum EndEffectorState {
 
     INTAKING_CONE(Volts.of(6)), OUTTAKING_CONE(Volts.of(-6)), INTAKING_CUBE(
-        Volts.of(-8)), OUTTAKING_CUBE(Volts.of(8)), IDLE(Volts.of(0));
+        Volts.of(-8)), OUTTAKING_CUBE(Volts.of(8)), IDLE(Volts.of(0)), AUTO_INTAKE(Volts.of(6));
 
     public Voltage volts;
 
@@ -67,6 +69,9 @@ public class EndEffector extends SubsystemBase {
   @Override
   public void periodic() {
     JamIndicator.setJammed(false);
+    if (motor.getMotorVoltage().getValueAsDouble() <= 0.9) {
+      cone_In = true;
+    }
 
     switch (endEffectorState) {
       case INTAKING_CONE:
@@ -105,6 +110,15 @@ public class EndEffector extends SubsystemBase {
 
       case IDLE:
         stopMotor();
+        break;
+
+      case AUTO_INTAKE:
+        setMotorVoltage(endEffectorState.getStateVolts());
+        if (cone_In == true) {
+          SmartDashboard.putString(getSubsystem(), "Holding");
+        } else {
+          SmartDashboard.putString(getSubsystem(), "Not Holding");
+        }
         break;
 
 
