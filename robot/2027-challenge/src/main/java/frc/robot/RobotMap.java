@@ -3,6 +3,8 @@ package frc.robot;
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Volts;
+import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
@@ -32,5 +34,32 @@ public final class RobotMap {
     public static final Voltage kOutVolts = Volts.of(-6.0);
   }
 
-  // TODO: impl me - CAN IDs and constants go here
+  public static class VisionConstants {
+    public static final double TagDistanceThreshold = 0.333; // meters
+
+    public static double getAprilTagDistance() {
+      NetworkTable limelight =
+          NetworkTableInstance.getDefault().getTable(ChallengeConstants.LIMELIGHT_NAME);
+
+      double[] targetPose =
+          limelight.getEntry("targetpose_cameraspace").getDoubleArray(new double[3]);
+
+      // Make sure a valid target pose exists
+      if (targetPose.length < 3) {
+        return -1.0;
+      }
+
+      double x = targetPose[0];
+      double y = targetPose[1];
+      double z = targetPose[2];
+
+      return Math.sqrt(x * x + y * y + z * z);
+    }
+
+    public static boolean isAprilTagInRange() {
+      double distance = getAprilTagDistance();
+      return distance > 0 && distance <= TagDistanceThreshold;
+    }
+
+  }
 }

@@ -18,15 +18,17 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
+import frc.robot.RobotMap.RollerConstants;
 
 public class RollerSubsystem extends SubsystemBase {
 
   public enum roller_state {
     INTAKE_NORMAL(RobotMap.RollerConstants.kInVolts), INTAKE_REVERSE(
-        RobotMap.RollerConstants.kOutVolts), STOP(Volts.of(0)), PULL_UNTIL_STALL(
-            RobotMap.RollerConstants.kInVolts), HOLD_CONE(
+        RobotMap.RollerConstants.kOutVolts), STOP(
+            Volts.of(0)), PULL_UNTIL_STALL(RobotMap.RollerConstants.kInVolts), HOLD_CONE(
                 RobotMap.RollerConstants.krollerholdConeVoltage), JAM_DETECT_IN(
-                    RobotMap.RollerConstants.kInVolts), EJECT(RobotMap.RollerConstants.kOutVolts);
+                    RobotMap.RollerConstants.kInVolts), EJECT(
+                        RobotMap.RollerConstants.kOutVolts), VISION_DISTANCE_WAIT(Volts.of(0));
 
     private final Voltage targetVoltage;
 
@@ -95,12 +97,20 @@ public class RollerSubsystem extends SubsystemBase {
           setState(roller_state.HOLD_CONE);
         }
         break;
+      case VISION_DISTANCE_WAIT:
+        if (RobotMap.VisionConstants.isAprilTagInRange()) {
+          setState(roller_state.PULL_UNTIL_STALL);
+        }
+
+        break;
       default:
         break;
     }
 
     Logger.recordOutput("Robot/Roller/State", currentState.toString());
     Logger.recordOutput("Robot/Roller/TimerSeconds", stateTimer.get());
+    Logger.recordOutput("Robot/Roller/AprilTagDistance",
+        RobotMap.VisionConstants.getAprilTagDistance());
   }
 
   public double getPositionRotations() {

@@ -34,6 +34,9 @@ public class ControllerBindings {
     driver.rightTrigger().onTrue(rollerSubsystem.setStateCommand(roller_state.JAM_DETECT_IN))
         .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT));
 
+    driver.rightBumper().onTrue(rollerSubsystem.setStateCommand(roller_state.VISION_DISTANCE_WAIT))
+        .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT));
+
     // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.
   }
 
