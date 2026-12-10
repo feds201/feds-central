@@ -1,6 +1,8 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.RollerSubsystem;
+import frc.robot.subsystems.RollerSubsystem.roller_state;
 
 /**
  * Helper that wires controller buttons to subsystem commands. Dependencies (controllers and
@@ -9,13 +11,29 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
  */
 public class ControllerBindings {
 
+  private RollerSubsystem rollerSubsystem;
+
   public void setupDriveBindings(CommandXboxController driver) {
     var container = RobotContainer.getInstance();
     if (container == null) {
       return; // nothing to bind before RobotContainer constructed
     }
 
+    rollerSubsystem = container.getRollerSubsystem();
+
     // TODO: impl me - bind your buttons to commands here.
+    driver.x().onTrue(rollerSubsystem.setStateCommand(roller_state.INTAKE_NORMAL))
+        .onFalse(rollerSubsystem.setStateCommand(roller_state.STOP));
+    driver.y().onTrue(rollerSubsystem.setStateCommand(roller_state.INTAKE_REVERSE))
+        .onFalse(rollerSubsystem.setStateCommand(roller_state.STOP));
+
+
+    driver.a().onTrue(rollerSubsystem.setStateCommand(roller_state.PULL_UNTIL_STALL));
+    driver.b().onTrue(rollerSubsystem.setStateCommand(roller_state.EJECT));
+
+    driver.rightTrigger().onTrue(rollerSubsystem.setStateCommand(roller_state.JAM_DETECT_IN))
+        .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT));
+
     // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.
   }
 

@@ -1,5 +1,11 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.Celsius;
+import static edu.wpi.first.units.Units.Rotation;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Volt;
+import static edu.wpi.first.units.Units.Volts;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -14,6 +20,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.ChallengeSim;
+import frc.robot.RobotMap;
 import frc.robot.RobotMap.*;
 
 public class RollerIOTalonFX implements RollerIO {
@@ -55,14 +62,16 @@ public class RollerIOTalonFX implements RollerIO {
     BaseStatusSignal.refreshAll(rollerMotorPosition, rollerMotorVelocity, rollerMotorAppliedVoltage,
         rollerMotorCurrent, rollerMotorTemp);
 
-    inputs.rollerMotorPosition = rollerMotorPosition.getValue();
+    inputs.rollerMotorPositionRotations = rollerMotorPosition.getValue().in(Rotation);
 
-    inputs.rollerMotorVelocity = rollerMotorVelocity.getValue();
+    inputs.rollerMotorVelocityRotationsPerSecond =
+        rollerMotorVelocity.getValue().in(RotationsPerSecond);
 
-    inputs.rollerMotorAppliedVoltage = rollerMotorAppliedVoltage.getValue();
+    inputs.rollerMotorAppliedVoltageVolts = rollerMotorAppliedVoltage.getValue().in(Volts);
+    inputs.rollerMotorCurrentAmps = rollerMotorCurrent.getValue().in(Amps);
+    inputs.rollerMotorTempCelcius = rollerMotorTemp.getValue().in(Celsius);
 
-    inputs.rollerMotorCurrent = rollerMotorCurrent.getValue();
-    inputs.rollerMotorTemp = rollerMotorTemp.getValue();
+    inputs.isIntakeJammed = isIntakeJammed();
   }
 
   @Override
@@ -75,4 +84,17 @@ public class RollerIOTalonFX implements RollerIO {
     rollerMotor.setControl(vOut.withOutput(0));
   }
 
+  @Override
+  public boolean isIntakeJammed() {
+    if (rollerMotorCurrent.getValue().gte(RobotMap.RollerConstants.krollerStallCurrent)) {
+      if (rollerMotorPosition.getValue().lt(RobotMap.RollerConstants.kConeLengthRotations))
+        return true;
+    }
+    return false;
+  }
+
+  @Override
+  public void setPosition(Angle position) {
+    rollerMotor.setPosition(position);
+  }
 }

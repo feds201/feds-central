@@ -4,6 +4,8 @@
 
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Volt;
 import static edu.wpi.first.units.Units.Volts;
 import org.littletonrobotics.junction.Logger;
@@ -11,20 +13,23 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.RobotMap;
 
 public class RollerSubsystem extends SubsystemBase {
 
   public enum roller_state {
-    INTAKE_NORMAL(Volts.of(6)), INTAKE_REVERSE(Volts.of(-6)), STOP(Volts.of(0)), PULL_UNTIL_STALL(
-        Volts.of(6)), HOLD_CONE(
-            Volts.of(RobotMap.RollerConstants.krollerholdConeVoltage)), JAM_DETECT_IN(Volts.of(6));
+    INTAKE_NORMAL(RobotMap.RollerConstants.kInVolts), INTAKE_REVERSE(
+        RobotMap.RollerConstants.kOutVolts), STOP(Volts.of(0)), PULL_UNTIL_STALL(
+            RobotMap.RollerConstants.kInVolts), HOLD_CONE(
+                RobotMap.RollerConstants.krollerholdConeVoltage), JAM_DETECT_IN(
+                    RobotMap.RollerConstants.kInVolts), EJECT(RobotMap.RollerConstants.kOutVolts);
 
     private final Voltage targetVoltage;
+
 
     roller_state(Voltage targetVoltage) {
       this.targetVoltage = targetVoltage;
@@ -38,7 +43,7 @@ public class RollerSubsystem extends SubsystemBase {
   private RollerIO io = new RollerIOTalonFX();
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
   private roller_state currentState = roller_state.STOP;
-  private boolean jammed = false;
+  private Timer stateTimer = new Timer();
 
   /** Creates a new RollerSubsystem. */
   public RollerSubsystem(RollerIO io) {
@@ -66,27 +71,52 @@ public class RollerSubsystem extends SubsystemBase {
         break;
 
       case PULL_UNTIL_STALL:
-        if (getCurrent().gte(RobotMap.RollerConstants.krollerStallCurrent)) {
+        // ignore initial current spike
+        if (!stateTimer.hasElapsed(.5))
+          break;
+
+        if (getCurrentAmps() >= RobotMap.RollerConstants.krollerStallCurrent.in(Amps)) {
           setState(roller_state.HOLD_CONE);
         }
+        break;
+      case EJECT:
+        if (stateTimer.hasElapsed(RobotMap.RollerConstants.kOuttakeTime)) {
+          setState(roller_state.STOP);
+        }
+        break;
+      case JAM_DETECT_IN:
+        // ignore initial current spike
+        if (!stateTimer.hasElapsed(.5))
+          break;
+
+        if (io.isIntakeJammed()) {
+          setState(roller_state.EJECT);
+        } else if (getCurrentAmps() >= RobotMap.RollerConstants.krollerStallCurrent.in(Amps)) {
+          setState(roller_state.HOLD_CONE);
+        }
+        break;
+      default:
+        break;
     }
 
+    Logger.recordOutput("Robot/Roller/State", currentState.toString());
+    Logger.recordOutput("Robot/Roller/TimerSeconds", stateTimer.get());
   }
 
-  public Angle getPosition() {
-    return inputs.rollerMotorPosition;
+  public double getPositionRotations() {
+    return inputs.rollerMotorPositionRotations;
   }
 
-  public AngularVelocity getRollerVelocity() {
-    return inputs.rollerMotorVelocity;
+  public double getRollerVelocityRotationsPerSecond() {
+    return inputs.rollerMotorVelocityRotationsPerSecond;
   }
 
-  public Voltage getAppliedVoltage() {
-    return inputs.rollerMotorAppliedVoltage;
+  public double getAppliedVoltageVolts() {
+    return inputs.rollerMotorAppliedVoltageVolts;
   }
 
-  public Current getCurrent() {
-    return inputs.rollerMotorCurrent;
+  public double getCurrentAmps() {
+    return inputs.rollerMotorCurrentAmps;
   }
 
   public Voltage getTargetVoltage() {
@@ -101,8 +131,15 @@ public class RollerSubsystem extends SubsystemBase {
     io.setVoltage(voltage);
   }
 
+  public void setPosition(Angle position) {
+    io.setPosition(position);
+  }
+
   public void setState(roller_state state) {
+    setPosition(Rotations.of(0));
     setVoltage(state.getVoltage());
+    stateTimer.reset();
+    stateTimer.start();
     currentState = state;
   }
 

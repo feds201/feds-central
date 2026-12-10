@@ -4,6 +4,8 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.RollerIOTalonFX;
+import frc.robot.subsystems.RollerSubsystem;
 
 public class RobotContainer extends ControllerBindings {
   private static RobotContainer instance;
@@ -12,6 +14,33 @@ public class RobotContainer extends ControllerBindings {
   private final CommandXboxController operaterController = new CommandXboxController(1);
 
   // TODO: impl me - create your subsystems here
+  RollerSubsystem rollerSubsystem;
+
+  public RollerSubsystem getRollerSubsystem() {
+    return rollerSubsystem;
+  }
+
+  public RobotContainer() {
+    instance = this;
+    switch (RobotMap.getRobotMode()) {
+      case REAL:
+        rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
+        break;
+      case SIM:
+
+        // i didnt implement lowkey, so just using talonfx for sim too
+        rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
+        break;
+      case REPLAY:
+        // i didnt implement lowkey, same as sim
+        rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
+        break;
+      default:
+        break;
+    }
+    setupDriveBindings(controller);
+    setupOperatorBindings(operaterController);
+  }
 
   public static RobotContainer getInstance() {
     return instance;
@@ -25,10 +54,5 @@ public class RobotContainer extends ControllerBindings {
     return operaterController;
   }
 
-  public RobotContainer() {
-    instance = this;
 
-    setupDriveBindings(controller);
-    setupOperatorBindings(operaterController);
-  }
 }
