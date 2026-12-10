@@ -30,8 +30,8 @@
     },
     "###/SmartDashboard/JammedLight": {
       "Collapsed": "0",
-      "Pos": "1628,436",
-      "Size": "379,203"
+      "Pos": "415,480",
+      "Size": "475,203"
     },
     "###FMS": {
       "Collapsed": "0",
@@ -41,7 +41,7 @@
     "###Joysticks": {
       "Collapsed": "0",
       "Pos": "336,734",
-      "Size": "1156,110"
+      "Size": "1156,218"
     },
     "###NetworkTables": {
       "Collapsed": "0",

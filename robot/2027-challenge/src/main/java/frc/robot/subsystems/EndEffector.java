@@ -68,9 +68,12 @@ public class EndEffector extends SubsystemBase {
 
   @Override
   public void periodic() {
+    SmartDashboard.putString(getSubsystem(), "Not Holding");
     JamIndicator.setJammed(false);
     if (motor.getMotorVoltage().getValueAsDouble() <= 0.9) {
       cone_In = true;
+    } else {
+      SmartDashboard.putString(getSubsystem(), "Not Holding");
     }
 
     switch (endEffectorState) {
