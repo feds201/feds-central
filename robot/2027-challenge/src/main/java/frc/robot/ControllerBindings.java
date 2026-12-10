@@ -23,7 +23,7 @@ public class ControllerBindings {
 
 
     driver.x().whileTrue(endEffector.setStateCommand(EndEffectorState.CONEIN));
-    driver.y().whileTrue(endEffector.setStateCommand(EndEffectorState.CONEOUT));
+    driver.y().whileTrue(endEffector.setStateCommand(EndEffectorState.EJECT));
     driver.a().onTrue(endEffector.setStateCommand(EndEffectorState.PULLCONEIN));
     driver.b().onTrue(endEffector.setStateCommand(EndEffectorState.EJECT));
     driver.rightTrigger().onTrue(endEffector.setStateCommand(EndEffectorState.CROOKEDCONE));
@@ -38,11 +38,6 @@ public class ControllerBindings {
       return; // nothing to bind before RobotContainer constructed
     }
 
-<<<<<<< HEAD
-    CommandXboxController driver;
-    //driver.x().onTrue(setStateCommand(EndEffectorState.CONEIN));
-=======
->>>>>>> cc691d99b80b02676b7cf170ab21dff47bf4d6dd
 
     // Not used in this challenge: there is no second controller at the fixture.
   }

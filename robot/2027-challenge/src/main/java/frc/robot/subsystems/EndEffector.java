@@ -14,6 +14,9 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.ChallengeSim;
 import frc.robot.JamIndicator;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj.util.Color8Bit;
 
 
 public class EndEffector extends SubsystemBase {
@@ -21,6 +24,8 @@ public class EndEffector extends SubsystemBase {
   private final TalonFX motor;
   private EndEffectorState endEffectorState;
   private final Timer timer = new Timer();
+  private final double motorRotations = 10; // will need to change later
+
 
   /** Creates a new EndEffector. */
   public EndEffector() {
@@ -30,10 +35,23 @@ public class EndEffector extends SubsystemBase {
 
   }
 
+  private static final Color8Bit HOLDING_COLOR = new Color8Bit(230, 30, 30); // red
+  private static final Color8Bit NOT_HOLDING_COLOR = new Color8Bit(30, 30, 30); // dark gray
+
+  private static final Mechanism2d light2 = new Mechanism2d(1, 1);
+
+  static {
+    SmartDashboard.putData("HoldingLight", light2);
+  }
+
+  public static void setNotHolding(boolean holding) {
+    SmartDashboard.putBoolean("Holding", holding);
+    light2.setBackgroundColor(holding ? HOLDING_COLOR : NOT_HOLDING_COLOR);
+  }
+
   public enum EndEffectorState {
-    CONEIN(Volts.of(2)), CONEOUT(Volts.of(-2)), PULLCONEIN(Volts.of(2)), CUBEIN(
-        Volts.of(3)), CUBEOUT(
-            Volts.of(-3)), EJECT(Volts.of(-5)), DEFAULT(Volts.of(0)), CROOKEDCONE(Volts.of(2));
+    CONEIN(Volts.of(2)), PULLCONEIN(Volts.of(2)), EJECT(Volts.of(-5)), DEFAULT(
+        Volts.of(0)), CROOKEDCONE(Volts.of(2));
 
     private final Voltage targetPosition;
 
@@ -43,9 +61,6 @@ public class EndEffector extends SubsystemBase {
 
   }
 
-  // public void setEndEffectorState(EndEffectorState state) {
-  // currentState = state;
-  // }
 
   public Command setStateCommand(EndEffectorState endEffectorState) {
     return new InstantCommand(() -> setEndEffectorState(endEffectorState));
@@ -62,35 +77,30 @@ public class EndEffector extends SubsystemBase {
 
   @Override
   public void periodic() {
+    JamIndicator.setJammed(false);
 
     switch (endEffectorState) {
       case CONEIN:
         setMotorVoltage(2);
         break;
-      case CONEOUT:
-        setMotorVoltage(-2);
-        break;
       case PULLCONEIN:
         setMotorVoltage(2);
-        if (timer.hasElapsed(1)) {
+        if (motor.getMotorVoltage().getValueAsDouble() <= 0.9) {
+          motor.setVoltage(3 - motor.getMotorVoltage().getValueAsDouble());
+          SmartDashboard.putString("isHolding", "holding");
           break;
         }
 
         break;
-      case CUBEIN:
-        setMotorVoltage(2);
-        break;
-      case CUBEOUT:
-        setMotorVoltage(-2);
-        break;
       case EJECT:
         setMotorVoltage(-2);
+        SmartDashboard.putString("isHolding", "ejected");
         break;
-      // case CROOKEDCONE:
-      // if (JamIndicator) {
-      // setStateCommand(EndEffectorState.EJECT);
-      // }
-      // break;
+      case CROOKEDCONE:
+        if ((motor.getPosition().getValueAsDouble() > 8)) {
+          setStateCommand(EndEffectorState.DEFAULT);
+        }
+        break;
       case DEFAULT:
         setMotorVoltage(0);
         break;
