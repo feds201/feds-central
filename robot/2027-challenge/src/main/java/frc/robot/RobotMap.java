@@ -35,7 +35,7 @@ public final class RobotMap {
   }
 
   public static class VisionConstants {
-    public static final double TagDistanceThreshold = 0.5; // meters
+    public static final double TagDistanceThreshold = 0.65; // meters
 
     public static double getAprilTagDistance() {
       NetworkTable limelight =

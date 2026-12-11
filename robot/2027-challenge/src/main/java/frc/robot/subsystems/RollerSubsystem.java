@@ -29,7 +29,7 @@ public class RollerSubsystem extends SubsystemBase {
                 RobotMap.RollerConstants.krollerholdConeVoltage), JAM_DETECT_IN(
                     RobotMap.RollerConstants.kInVolts), EJECT(
                         RobotMap.RollerConstants.kOutVolts), VISION_DISTANCE_WAIT(
-                            Volts.of(0)), EDGE_OFF(RobotMap.RollerConstants.kOutVolts.times(.2));
+                            Volts.of(0)), EDGE_OFF(RobotMap.RollerConstants.kOutVolts.times(.1));
 
     private final Voltage targetVoltage;
 
@@ -114,7 +114,7 @@ public class RollerSubsystem extends SubsystemBase {
 
       case EDGE_OFF:
         currentCount++;
-        if (currentCount > 3) {
+        if (currentCount > 1) {
           setState(roller_state.STOP);
         }
       default:
