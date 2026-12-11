@@ -1,6 +1,7 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.EndEffector;
 import frc.robot.subsystems.EndEffector.EndEffectorState;
@@ -38,14 +39,18 @@ public class ControllerBindings {
     controller.y().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
 
     controller.a().onTrue(endEffector.setStateCommand(EndEffectorState.AUTO_INTAKE));
+    controller.rightBumper().onTrue(endEffector.setStateCommand(EndEffectorState.IDLE));
+    controller.b().onTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
     // controller.a().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
 
-    controller.b().onTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
+    // controller.b().onTrue(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
 
     controller.rightTrigger()
         .whileTrue(endEffector.setStateCommand(EndEffectorState.HARD_LEVEL_INTAKE));
 
-    controller.rightTrigger().onFalse(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
+    controller.rightTrigger().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
+
+
 
   }
 
