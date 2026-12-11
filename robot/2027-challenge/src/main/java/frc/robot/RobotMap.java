@@ -26,16 +26,16 @@ public final class RobotMap {
 
   public static class RollerConstants {
     public static final int kRollerMotorId = 61;
-    public static final Current krollerStallCurrent = Amps.of(40);
-    public static final Voltage krollerholdConeVoltage = Volts.of(4.0);
-    public static final Angle kConeLengthRotations = Rotations.of(30);
+    public static final Current krollerStallCurrent = Amps.of(39);
+    public static final Angle kConeLengthRotations = Rotations.of(2.75);
     public static final double kOuttakeTime = 0.75; // seconds
     public static final Voltage kInVolts = Volts.of(6.0);
     public static final Voltage kOutVolts = Volts.of(-6.0);
+    public static final Voltage krollerholdConeVoltage = kInVolts.times(.6);
   }
 
   public static class VisionConstants {
-    public static final double TagDistanceThreshold = 0.333; // meters
+    public static final double TagDistanceThreshold = 0.5; // meters
 
     public static double getAprilTagDistance() {
       NetworkTable limelight =

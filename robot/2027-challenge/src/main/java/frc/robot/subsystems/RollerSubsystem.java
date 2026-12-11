@@ -24,11 +24,12 @@ public class RollerSubsystem extends SubsystemBase {
 
   public enum roller_state {
     INTAKE_NORMAL(RobotMap.RollerConstants.kInVolts), INTAKE_REVERSE(
-        RobotMap.RollerConstants.kOutVolts), STOP(
-            Volts.of(0)), PULL_UNTIL_STALL(RobotMap.RollerConstants.kInVolts), HOLD_CONE(
+        RobotMap.RollerConstants.kOutVolts), STOP(Volts.of(0)), PULL_UNTIL_STALL(
+            RobotMap.RollerConstants.kInVolts), HOLD_CONE(
                 RobotMap.RollerConstants.krollerholdConeVoltage), JAM_DETECT_IN(
                     RobotMap.RollerConstants.kInVolts), EJECT(
-                        RobotMap.RollerConstants.kOutVolts), VISION_DISTANCE_WAIT(Volts.of(0));
+                        RobotMap.RollerConstants.kOutVolts), VISION_DISTANCE_WAIT(
+                            Volts.of(0)), EDGE_OFF(RobotMap.RollerConstants.kOutVolts.times(.2));
 
     private final Voltage targetVoltage;
 
@@ -42,6 +43,8 @@ public class RollerSubsystem extends SubsystemBase {
     }
   }
 
+
+  private double currentCount = 0;
   private RollerIO io = new RollerIOTalonFX();
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
   private roller_state currentState = roller_state.STOP;
@@ -78,7 +81,10 @@ public class RollerSubsystem extends SubsystemBase {
           break;
 
         if (getCurrentAmps() >= RobotMap.RollerConstants.krollerStallCurrent.in(Amps)) {
-          setState(roller_state.HOLD_CONE);
+          currentCount++;
+          if (currentCount > 15) {
+            setState(roller_state.EDGE_OFF);
+          }
         }
         break;
       case EJECT:
@@ -94,7 +100,9 @@ public class RollerSubsystem extends SubsystemBase {
         if (io.isIntakeJammed()) {
           setState(roller_state.EJECT);
         } else if (getCurrentAmps() >= RobotMap.RollerConstants.krollerStallCurrent.in(Amps)) {
-          setState(roller_state.HOLD_CONE);
+          currentCount++;
+          if (currentCount > 15)
+            setState(roller_state.EDGE_OFF);
         }
         break;
       case VISION_DISTANCE_WAIT:
@@ -103,6 +111,12 @@ public class RollerSubsystem extends SubsystemBase {
         }
 
         break;
+
+      case EDGE_OFF:
+        currentCount++;
+        if (currentCount > 3) {
+          setState(roller_state.STOP);
+        }
       default:
         break;
     }
@@ -151,6 +165,7 @@ public class RollerSubsystem extends SubsystemBase {
     stateTimer.reset();
     stateTimer.start();
     currentState = state;
+    currentCount = 0;
   }
 
   public Command setStateCommand(roller_state state) {
