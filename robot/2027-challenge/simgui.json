@@ -1,0 +1,31 @@
+{
+  "HALProvider": {
+    "Timing": {
+      "window": {
+        "visible": false
+      }
+    }
+  },
+  "NTProvider": {
+    "types": {
+      "/AdvantageKit/RealOutputs/EndEffector/Mechanism": "Mechanism2d",
+      "/FMSInfo": "FMSInfo",
+      "/SmartDashboard/JammedLight": "Mechanism2d"
+    },
+    "windows": {
+      "/AdvantageKit/RealOutputs/EndEffector/Mechanism": {
+        "window": {
+          "visible": true
+        }
+      },
+      "/SmartDashboard/JammedLight": {
+        "window": {
+          "visible": true
+        }
+      }
+    }
+  },
+  "NetworkTables Info": {
+    "visible": true
+  }
+}
