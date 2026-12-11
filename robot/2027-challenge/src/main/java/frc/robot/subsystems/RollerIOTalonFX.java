@@ -34,6 +34,7 @@ public class RollerIOTalonFX implements RollerIO {
 
   private final TalonFXConfiguration config;
   private final VoltageOut vOut = new VoltageOut(0);
+  private boolean jamFlag = false;
 
   public RollerIOTalonFX() {
     rollerMotor = new TalonFX(RollerConstants.kRollerMotorId);
@@ -70,6 +71,7 @@ public class RollerIOTalonFX implements RollerIO {
     inputs.rollerMotorAppliedVoltageVolts = rollerMotorAppliedVoltage.getValue().in(Volts);
     inputs.rollerMotorCurrentAmps = rollerMotorCurrent.getValue().in(Amps);
     inputs.rollerMotorTempCelcius = rollerMotorTemp.getValue().in(Celsius);
+    inputs.jamFlag = jamFlag;
 
     inputs.isIntakeJammed = isIntakeJammed();
   }
@@ -96,5 +98,10 @@ public class RollerIOTalonFX implements RollerIO {
   @Override
   public void setPosition(Angle position) {
     rollerMotor.setPosition(position);
+  }
+
+  @Override
+  public void setJamFlag(boolean flagStatus) {
+    this.jamFlag = flagStatus;
   }
 }

@@ -23,6 +23,7 @@ public interface RollerIO {
     public double rollerMotorPositionRotations = 0;
     public double rollerMotorVelocityRotationsPerSecond = 0;
     public boolean isIntakeJammed = false;
+    public boolean jamFlag = false;
   }
 
   public default void updateInputs(RollerIOInputs inputs) {}
@@ -36,4 +37,6 @@ public interface RollerIO {
   }
 
   public default void setPosition(Angle position) {}
+
+  public default void setJamFlag(boolean jamFlag) {}
 }

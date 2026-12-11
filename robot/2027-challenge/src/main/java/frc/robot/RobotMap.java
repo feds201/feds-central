@@ -32,6 +32,9 @@ public final class RobotMap {
     public static final Voltage kInVolts = Volts.of(6.0);
     public static final Voltage kOutVolts = Volts.of(-6.0);
     public static final Voltage krollerholdConeVoltage = kInVolts.times(.6);
+    public static final double kcurrentCountForStall = 15; // number of cycles to detect stall
+    public static final double kcurrentCountForBackOut = 1; // number of cycles to back out after
+                                                            // stall
   }
 
   public static class VisionConstants {

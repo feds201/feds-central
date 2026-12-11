@@ -90,6 +90,7 @@ public class RollerSubsystem extends SubsystemBase {
       case EJECT:
         if (stateTimer.hasElapsed(RobotMap.RollerConstants.kOuttakeTime)) {
           setState(roller_state.STOP);
+          io.setJamFlag(false);
         }
         break;
       case JAM_DETECT_IN:
@@ -98,10 +99,11 @@ public class RollerSubsystem extends SubsystemBase {
           break;
 
         if (io.isIntakeJammed()) {
+          io.setJamFlag(true);
           setState(roller_state.EJECT);
         } else if (getCurrentAmps() >= RobotMap.RollerConstants.krollerStallCurrent.in(Amps)) {
           currentCount++;
-          if (currentCount > 15)
+          if (currentCount > RobotMap.RollerConstants.kcurrentCountForStall)
             setState(roller_state.EDGE_OFF);
         }
         break;
@@ -114,7 +116,7 @@ public class RollerSubsystem extends SubsystemBase {
 
       case EDGE_OFF:
         currentCount++;
-        if (currentCount > 1) {
+        if (currentCount > RobotMap.RollerConstants.kcurrentCountForBackOut) {
           setState(roller_state.STOP);
         }
       default:
