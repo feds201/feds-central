@@ -24,7 +24,6 @@ public class EndEffector extends SubsystemBase {
   private final TalonFX motor;
   private EndEffectorState endEffectorState;
   private final Timer timer = new Timer();
-  private final double motorRotations = 0; // will need to change later
   private int currentLoopCount = 0;
 
 
@@ -36,19 +35,7 @@ public class EndEffector extends SubsystemBase {
 
   }
 
-  private static final Color8Bit HOLDING_COLOR = new Color8Bit(230, 30, 30); // red
-  private static final Color8Bit NOT_HOLDING_COLOR = new Color8Bit(30, 30, 30); // dark gray
 
-  private static final Mechanism2d light2 = new Mechanism2d(1, 1);
-
-  static {
-    SmartDashboard.putData("HoldingLight", light2);
-  }
-
-  public static void setNotHolding(boolean holding) {
-    SmartDashboard.putBoolean("Holding", holding);
-    light2.setBackgroundColor(holding ? HOLDING_COLOR : NOT_HOLDING_COLOR);
-  }
 
   public enum EndEffectorState {
     CONEIN(Volts.of(2)), PULLCONEIN(Volts.of(2)), EJECT(Volts.of(-5)), DEFAULT(
