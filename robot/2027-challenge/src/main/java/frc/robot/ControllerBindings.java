@@ -19,18 +19,20 @@ public class ControllerBindings {
       return; // nothing to bind before RobotContainer constructed
 
     }
-    EndEffector endEffector = container.getEndEffector();
 
+    EndEffector endEffector = container.getEndEffector();
 
     driver.x().whileTrue(endEffector.setStateCommand(EndEffectorState.CONEIN));
     driver.x().onFalse(endEffector.setStateCommand(EndEffectorState.DEFAULT));
     driver.y().whileTrue(endEffector.setStateCommand(EndEffectorState.EJECT));
     driver.y().onFalse(endEffector.setStateCommand(EndEffectorState.DEFAULT));
     driver.a().onTrue(endEffector.setStateCommand(EndEffectorState.PULLCONEIN));
+    driver.a().onFalse(endEffector.setStateCommand(EndEffectorState.DEFAULT));
     driver.b().onTrue(endEffector.setStateCommand(EndEffectorState.EJECT));
     driver.b().onFalse(endEffector.setStateCommand(EndEffectorState.DEFAULT));
-    driver.rightTrigger().onTrue(endEffector.setStateCommand(EndEffectorState.CROOKEDCONE));
-    driver.rightTrigger().onFalse(endEffector.setStateCommand(EndEffectorState.EJECT));
+    driver.rightTrigger().whileTrue(endEffector.setStateCommand(EndEffectorState.CROOKEDCONE));
+    driver.rightTrigger().whileFalse(endEffector.setStateCommand(EndEffectorState.EJECT));
+    driver.rightBumper().onTrue(endEffector.setStateCommand(EndEffectorState.DEFAULT));
 
     // TODO: impl me - bind your buttons to commands here.
     // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.

@@ -11,6 +11,7 @@ public class RobotContainer extends ControllerBindings {
 
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController operaterController = new CommandXboxController(1);
+  private final EndEffector endEffector = new EndEffector();
 
   // TODO: impl me - create your subsystems here
 
@@ -34,7 +35,6 @@ public class RobotContainer extends ControllerBindings {
   }
 
   public EndEffector getEndEffector() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'getEndEffector'");
+    return endEffector;
   }
 }

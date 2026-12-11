@@ -24,7 +24,8 @@ public class EndEffector extends SubsystemBase {
   private final TalonFX motor;
   private EndEffectorState endEffectorState;
   private final Timer timer = new Timer();
-  private final double motorRotations = 10; // will need to change later
+  private final double motorRotations = 0; // will need to change later
+  private int currentLoopCount = 0;
 
 
   /** Creates a new EndEffector. */
@@ -68,6 +69,7 @@ public class EndEffector extends SubsystemBase {
   }
 
   public void setEndEffectorState(EndEffectorState endEffectorState) {
+    currentLoopCount = 0;
     this.endEffectorState = endEffectorState;
   }
 
@@ -80,41 +82,53 @@ public class EndEffector extends SubsystemBase {
 
     switch (endEffectorState) {
       case CONEIN:
+
         JamIndicator.setJammed(false);
-        setMotorVoltage(2);
+        setMotorVoltage(-2);
         break;
       case PULLCONEIN:
+
         JamIndicator.setJammed(false);
-        setMotorVoltage(2);
-        if (motor.getMotorVoltage().getValueAsDouble() <= 0.9) {
-          motor.setVoltage(3 - motor.getMotorVoltage().getValueAsDouble());
+
+        if (currentLoopCount >= 15) {
+          setMotorVoltage(0);
           SmartDashboard.putString("isHolding", "holding");
           break;
         }
 
+
+        setMotorVoltage(-2);
+
+        if (motor.getStatorCurrent().getValueAsDouble() >= 39) {
+          currentLoopCount++;
+        }
+
         break;
       case EJECT:
+
         JamIndicator.setJammed(false);
-        setMotorVoltage(-2);
+        setMotorVoltage(2);
         SmartDashboard.putString("isHolding", "ejected");
         break;
       case CROOKEDCONE:
-        setMotorVoltage(2);
-        if ((motor.getPosition().getValueAsDouble() <= 8)) { // Record voltage drop when there is a
-                                                             // crooked cone in the rollers
+        setMotorVoltage(-2);
+        if ((motor.getPosition().getValueAsDouble() >= 2)) {
           JamIndicator.setJammed(true);
-          setEndEffectorState(EndEffectorState.EJECT);
+          setMotorVoltage(2);
         }
 
         else {
           JamIndicator.setJammed(false);
+          setMotorVoltage(0);
         }
-
-
         break;
       case DEFAULT:
+        JamIndicator.setJammed(false);
         setMotorVoltage(0);
         break;
+
+
+
     }
     // This method will be called once per scheduler run
   }
