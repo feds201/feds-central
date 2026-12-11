@@ -6,6 +6,11 @@
       "/SmartDashboard/JammedLight": "Mechanism2d"
     },
     "windows": {
+      "/AdvantageKit/RealOutputs/EndEffector/Mechanism": {
+        "window": {
+          "visible": true
+        }
+      },
       "/SmartDashboard/JammedLight": {
         "window": {
           "visible": true
@@ -19,11 +24,29 @@
         "DriverStation": {
           "open": true
         },
+        "RealOutputs": {
+          "EndEffector": {
+            "Mechanism": {
+              "open": true
+            },
+            "Sim": {
+              "open": true
+            },
+            "open": true
+          },
+          "LoggedRobot": {
+            "open": true
+          },
+          "open": true
+        },
         "open": true
       }
     }
   },
   "NetworkTables Info": {
+    "Connections": {
+      "open": true
+    },
     "visible": true
   }
 }

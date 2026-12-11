@@ -6,7 +6,6 @@ package frc.robot;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.EndEffector;
-import frc.robot.subsystems.EndEffector.EndEffectorState;
 
 public class RobotContainer extends ControllerBindings {
   private static RobotContainer instance;
@@ -37,29 +36,27 @@ public class RobotContainer extends ControllerBindings {
         endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.OUTTAKECONE));
     driver.y().onFalse(endEffector.setEndEffectorStateCommand(EndEffector.EndEffectorState.IDLE));
 
+    driver.a().onTrue(
+        endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.INTAKECONEAUTO));
     driver.a()
-        .onTrue(Commands.sequence(
-            endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.INTAKECONE),
-            Commands.waitSeconds(1),
-            (endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE))));
+        .onFalse(endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE));
 
     driver.b()
         .onTrue(Commands.sequence(
             endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.OUTTAKECONE),
-            Commands.waitSeconds(1),
+            Commands.waitSeconds(.5),
             (endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE))));
 
-    if (EndEffector.getCurrent().getValueAsDouble() > 10.0) // HOWWWW, want to check current
-                                                            // confused how
-    {
-      driver.rightTrigger()
-          .onTrue(Commands.sequence(
-              endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.OUTTAKECONE),
-              Commands.waitSeconds(1),
-              (endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE))));
-    }
+
+    driver.rightTrigger().onTrue(endEffector.startCrookedConeIntakeCommand());
+    driver.rightTrigger()
+        .onFalse(endEffector.setEndEffectorStateCommandOnce(EndEffector.EndEffectorState.IDLE));
+
+
+    // before no if-else statement, just idle on release of right trigger
 
   }
+
 
 
   public RobotContainer() {

@@ -11,8 +11,8 @@
       "style": "0",
       "userScale": "2",
       "width": "2560",
-      "xpos": "-95",
-      "ypos": "88"
+      "xpos": "0",
+      "ypos": "34"
     }
   },
   "Table": {
@@ -20,6 +20,12 @@
       "Column 0  Width": "420",
       "Column 1  Width": "160",
       "RefScale": "13"
+    },
+    "0xE56EC1C2,4": {
+      "Column 0  Weight": "1.0000",
+      "Column 1  Weight": "1.0000",
+      "Column 2  Weight": "1.0000",
+      "Column 3  Weight": "1.0000"
     }
   },
   "Window": {
@@ -45,12 +51,12 @@
     },
     "###NetworkTables": {
       "Collapsed": "0",
-      "Pos": "1366,158",
+      "Pos": "1635,189",
       "Size": "640,672"
     },
     "###NetworkTables Info": {
-      "Collapsed": "1",
-      "Pos": "629,717",
+      "Collapsed": "0",
+      "Pos": "593,1069",
       "Size": "600,60"
     },
     "###Other Devices": {
@@ -65,8 +71,8 @@
     },
     "###Timing": {
       "Collapsed": "0",
-      "Pos": "5,146",
-      "Size": "316,186"
+      "Pos": "7,228",
+      "Size": "316,244"
     },
     "Debug##Default": {
       "Collapsed": "0",
