@@ -48,7 +48,7 @@ public class ControllerBindings {
     controller.rightTrigger()
         .whileTrue(endEffector.setStateCommand(EndEffectorState.HARD_LEVEL_INTAKE));
 
-    controller.rightTrigger().onFalse(endEffector.setStateCommand(EndEffectorState.IDLE));
+    controller.rightTrigger().onFalse(endEffector.setStateCommand(EndEffectorState.OUTTAKING_CONE));
 
 
 

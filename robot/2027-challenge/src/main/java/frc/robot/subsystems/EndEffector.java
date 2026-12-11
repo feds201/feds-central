@@ -135,8 +135,9 @@ public class EndEffector extends SubsystemBase {
         if (checkForJam() == true) {
           timer.start();
           while (!timer.hasElapsed(2)) {
+            motor.setVoltage(3);
           }
-          motor.setVoltage(3);
+
         }
         timer.stop();
         timer.reset();
