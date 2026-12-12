@@ -26,6 +26,8 @@ public class EndEffector extends SubsystemBase {
   private TalonFX motor;
   private final double jamCurrentValue = 39.0;
   private boolean cone_In = false;
+  private boolean jammed = false;
+  private double counter = 0;
 
   Timer timer = new Timer();
 
@@ -33,9 +35,9 @@ public class EndEffector extends SubsystemBase {
 
   public enum EndEffectorState {
 
-    INTAKING_CONE(Volts.of(6)), OUTTAKING_CONE(Volts.of(-6)), INTAKING_CUBE(
+    INTAKING_CONE(Volts.of(-6)), OUTTAKING_CONE(Volts.of(6)), INTAKING_CUBE(
         Volts.of(-8)), OUTTAKING_CUBE(Volts.of(8)), IDLE(
-            Volts.of(0)), AUTO_INTAKE(Volts.of(6)), HARD_LEVEL_INTAKE(Volts.of(6));
+            Volts.of(0)), AUTO_INTAKE(Volts.of(-6)), HARD_LEVEL_INTAKE(Volts.of(-6));
 
     public Voltage volts;
 
@@ -87,14 +89,19 @@ public class EndEffector extends SubsystemBase {
         setMotorVoltage(endEffectorState.getStateVolts());
         timer.start();
 
-        if (motor.getStatorCurrent().getValueAsDouble() >= jamCurrentValue) {
+
+        if (motor.getPosition().getValueAsDouble() >= 2) {
           JamIndicator.setJammed(true);
+          jammed = true;
 
           setEndEffectorState(EndEffectorState.OUTTAKING_CONE);
           timer.stop();
           timer.reset();
+
         }
         break;
+      // motor.getStatorCurrent().getValueAsDouble() >= jamCurrentValue
+      // Disregard this comment, its just us trying to think
 
       case OUTTAKING_CONE:
         setMotorVoltage(endEffectorState.getStateVolts());
@@ -114,33 +121,41 @@ public class EndEffector extends SubsystemBase {
 
       case AUTO_INTAKE:
         setMotorVoltage(endEffectorState.getStateVolts());
+        // SmartDashboard.putNumber(getName(), jamCurrentValue);
         if (cone_In == true) {
-          SmartDashboard.putString(getSubsystem(), "Holding");
-        } else {
-          SmartDashboard.putString(getSubsystem(), "Not Holding");
+          SmartDashboard.putString("not Holding", "Holding");
+          motor.setVoltage(0);
         }
+        // else {
+        // SmartDashboard.putString(getSubsystem(), "Not Holding");
+        // }
         break;
 
       case HARD_LEVEL_INTAKE:
         setMotorVoltage(endEffectorState.getStateVolts());
         checkForJam();
-
         if (checkForJam() == true) {
           timer.start();
-
-          if (timer.hasElapsed(1)) {
-            setEndEffectorState(EndEffectorState.OUTTAKING_CONE);
+          while (!timer.hasElapsed(2)) {
+            motor.setVoltage(3);
           }
-          timer.stop();
-          timer.restart();
-        }
-    }
 
+        }
+        timer.stop();
+        timer.reset();
+        break;
+    }
 
   }
 
+
+
   boolean checkForJam() {
-    if (motor.getStatorCurrent().getValueAsDouble() >= 0.9) {
+    if (motor.getStatorCurrent().getValueAsDouble() <= 39) {
+      counter += 1;
+
+    }
+    if (counter >= 15) {
       JamIndicator.setJammed(true);
       return true;
     } else {
@@ -151,6 +166,7 @@ public class EndEffector extends SubsystemBase {
   }
 
   public void setMotorVoltage(Voltage volt) {
+    // motor.setVoltage(volt);
     motor.setControl(new VoltageOut(volt));
   }
 
@@ -165,7 +181,9 @@ public class EndEffector extends SubsystemBase {
   }
 
   public void setEndEffectorState(EndEffectorState endEffectorState) {
+    counter = 0;
     this.endEffectorState = endEffectorState;
+
   }
 
 
