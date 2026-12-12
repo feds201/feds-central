@@ -69,9 +69,11 @@ public class EndEffector extends SubsystemBase {
 
   @Override
   public void periodic() {
+
     SmartDashboard.putString(getSubsystem(), "Not Holding");
     // makes it so that there is a holding or not holding widget in SmartDashboard
     JamIndicator.setJammed(false);
+
     if (motor.getMotorVoltage().getValueAsDouble() <= 0.9) {
       cone_In = true;
       // Tells that the cone is fully in the thing
