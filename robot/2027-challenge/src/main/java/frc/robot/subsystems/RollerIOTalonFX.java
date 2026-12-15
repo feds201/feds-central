@@ -9,6 +9,7 @@ import static edu.wpi.first.units.Units.Volts;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -34,7 +35,8 @@ public class RollerIOTalonFX implements RollerIO {
 
   private final TalonFXConfiguration config;
   private final VoltageOut vOut = new VoltageOut(0);
-  private boolean jamFlag = false;
+  private final NeutralOut nOut = new NeutralOut();
+
 
   public RollerIOTalonFX() {
     rollerMotor = new TalonFX(RollerConstants.kRollerMotorId);
@@ -50,11 +52,14 @@ public class RollerIOTalonFX implements RollerIO {
     config.CurrentLimits.StatorCurrentLimitEnable = true;
     config.CurrentLimits.StatorCurrentLimit = 40;
 
-    rollerMotor.getConfigurator().apply(config);
+    PhoenixUtil.tryUntilOk(5, () -> rollerMotor.getConfigurator().apply(config, .25));
+
     ChallengeSim.attach(rollerMotor);
 
     BaseStatusSignal.setUpdateFrequencyForAll(50, rollerMotorPosition, rollerMotorVelocity,
-        rollerMotorAppliedVoltage, rollerMotorCurrent, rollerMotorTemp);
+        rollerMotorAppliedVoltage, rollerMotorCurrent);
+    rollerMotorTemp.setUpdateFrequency(4);
+
     ParentDevice.optimizeBusUtilizationForAll(rollerMotor);
   }
 
@@ -70,10 +75,8 @@ public class RollerIOTalonFX implements RollerIO {
 
     inputs.rollerMotorAppliedVoltageVolts = rollerMotorAppliedVoltage.getValue().in(Volts);
     inputs.rollerMotorCurrentAmps = rollerMotorCurrent.getValue().in(Amps);
-    inputs.rollerMotorTempCelcius = rollerMotorTemp.getValue().in(Celsius);
-    inputs.jamFlag = jamFlag;
+    inputs.rollerMotorTempCelsius = rollerMotorTemp.getValue().in(Celsius);
 
-    inputs.isIntakeJammed = isIntakeJammed();
   }
 
   @Override
@@ -83,25 +86,11 @@ public class RollerIOTalonFX implements RollerIO {
 
   @Override
   public void stop() {
-    rollerMotor.setControl(vOut.withOutput(0));
-  }
-
-  @Override
-  public boolean isIntakeJammed() {
-    if (rollerMotorCurrent.getValue().gte(RobotMap.RollerConstants.krollerStallCurrent)) {
-      if (rollerMotorPosition.getValue().lt(RobotMap.RollerConstants.kConeLengthRotations))
-        return true;
-    }
-    return false;
+    rollerMotor.setControl(nOut);
   }
 
   @Override
   public void setPosition(Angle position) {
     rollerMotor.setPosition(position);
-  }
-
-  @Override
-  public void setJamFlag(boolean flagStatus) {
-    this.jamFlag = flagStatus;
   }
 }

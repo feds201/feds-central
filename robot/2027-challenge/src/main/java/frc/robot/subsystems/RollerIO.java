@@ -17,13 +17,11 @@ public interface RollerIO {
 
   @AutoLog
   public static class RollerIOInputs {
-    public double rollerMotorTempCelcius = 0;
+    public double rollerMotorTempCelsius = 0;
     public double rollerMotorAppliedVoltageVolts = 0;
     public double rollerMotorCurrentAmps = 0;
     public double rollerMotorPositionRotations = 0;
     public double rollerMotorVelocityRotationsPerSecond = 0;
-    public boolean isIntakeJammed = false;
-    public boolean jamFlag = false;
   }
 
   public default void updateInputs(RollerIOInputs inputs) {}
@@ -32,11 +30,6 @@ public interface RollerIO {
 
   public default void stop() {}
 
-  public default boolean isIntakeJammed() {
-    return false;
-  }
-
   public default void setPosition(Angle position) {}
 
-  public default void setJamFlag(boolean jamFlag) {}
 }

@@ -3,6 +3,8 @@ package frc.robot;
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Volts;
+import java.util.function.Supplier;
+import com.ctre.phoenix6.StatusCode;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.units.measure.Angle;
@@ -64,5 +66,15 @@ public final class RobotMap {
       return distance > 0 && distance <= TagDistanceThreshold;
     }
 
+  }
+
+  public static class PhoenixUtil {
+    public static void tryUntilOk(int maxAttempts, Supplier<StatusCode> command) {
+      for (int i = 0; i < maxAttempts; i++) {
+        var error = command.get();
+        if (error.isOK())
+          break;
+      }
+    }
   }
 }

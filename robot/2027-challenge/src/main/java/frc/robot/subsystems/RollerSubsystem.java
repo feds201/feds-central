@@ -45,10 +45,11 @@ public class RollerSubsystem extends SubsystemBase {
 
 
   private double currentCount = 0;
-  private RollerIO io = new RollerIOTalonFX();
+  private RollerIO io;
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
   private roller_state currentState = roller_state.STOP;
   private Timer stateTimer = new Timer();
+  private boolean jamFlag = false;
 
   /** Creates a new RollerSubsystem. */
   public RollerSubsystem(RollerIO io) {
@@ -90,7 +91,7 @@ public class RollerSubsystem extends SubsystemBase {
       case EJECT:
         if (stateTimer.hasElapsed(RobotMap.RollerConstants.kOuttakeTime)) {
           setState(roller_state.STOP);
-          io.setJamFlag(false);
+          setJamFlag(false);
         }
         break;
       case JAM_DETECT_IN:
@@ -98,8 +99,8 @@ public class RollerSubsystem extends SubsystemBase {
         if (!stateTimer.hasElapsed(.5))
           break;
 
-        if (io.isIntakeJammed()) {
-          io.setJamFlag(true);
+        if (isIntakeJammed()) {
+          setJamFlag(true);
           setState(roller_state.EJECT);
         } else if (getCurrentAmps() >= RobotMap.RollerConstants.krollerStallCurrent.in(Amps)) {
           currentCount++;
@@ -119,6 +120,7 @@ public class RollerSubsystem extends SubsystemBase {
         if (currentCount > RobotMap.RollerConstants.kcurrentCountForBackOut) {
           setState(roller_state.STOP);
         }
+        break;
       default:
         break;
     }
@@ -127,6 +129,7 @@ public class RollerSubsystem extends SubsystemBase {
     Logger.recordOutput("Robot/Roller/TimerSeconds", stateTimer.get());
     Logger.recordOutput("Robot/Roller/AprilTagDistance",
         RobotMap.VisionConstants.getAprilTagDistance());
+    Logger.recordOutput("Robot/Roller/JamFlag", jamFlag);
   }
 
   public double getPositionRotations() {
@@ -168,6 +171,19 @@ public class RollerSubsystem extends SubsystemBase {
     stateTimer.start();
     currentState = state;
     currentCount = 0;
+  }
+
+  public boolean isIntakeJammed() {
+    if (inputs.rollerMotorCurrentAmps >= RobotMap.RollerConstants.krollerStallCurrent.in(Amps)) {
+      if (inputs.rollerMotorPositionRotations < RobotMap.RollerConstants.kConeLengthRotations
+          .in(Rotations))
+        return true;
+    }
+    return false;
+  }
+
+  public void setJamFlag(boolean flagStatus) {
+    this.jamFlag = flagStatus;
   }
 
   public Command setStateCommand(roller_state state) {
