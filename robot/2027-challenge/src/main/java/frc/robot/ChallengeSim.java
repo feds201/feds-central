@@ -1,8 +1,6 @@
 package frc.robot;
 
-import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.InvertedValue;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
@@ -35,9 +33,10 @@ import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
  * robot it only draws the rollers turning. See the README for how to run it and which keys to use.
  *
  * <p>
- * It assumes positive volts pull the cone in and negative volts pull the cube in (like the real end
- * effector, the cube goes the opposite way), the motor turns 2.5 times per roller turn, and the
- * rollers are 2 in across. It follows your motor's Inverted setting.
+ * It assumes the motor turns the way the real end effector's motor does. With the motor's default
+ * settings, negative volts pull the cone in and positive volts push it out (the cube goes the
+ * opposite way). Setting Inverted flips that, just like on the real motor. The motor turns 2.5
+ * times per roller turn, and the rollers are 2 in across.
  */
 public final class ChallengeSim {
   private static ChallengeSim instance;
@@ -59,7 +58,6 @@ public final class ChallengeSim {
       return;
     }
     if (RobotBase.isSimulation()) {
-      instance.updateSimDirection();
       instance.updateSimPiece();
     }
     instance.updatePicture();
@@ -82,7 +80,9 @@ public final class ChallengeSim {
   }
 
   private void updatePicture() {
-    double rollerRotations = motor.getPosition().getValueAsDouble() / ChallengeConstants.GEAR_RATIO;
+    // In the simulator, draw the pretend rollers: they turn the real way, whatever Inverted is.
+    double rollerRotations = RobotBase.isSimulation() ? motorSim.getAngularPositionRotations()
+        : motor.getPosition().getValueAsDouble() / ChallengeConstants.GEAR_RATIO;
     // Drawn at 1/10 speed, otherwise the spokes spin too fast to see which way they turn.
     for (int i = 0; i < spokes.length; i++) {
       spokes[i].setAngle(spokeDirection[i] * rollerRotations * 360.0 / 10.0);
@@ -112,7 +112,7 @@ public final class ChallengeSim {
   private final LoggedMechanism2d mechanism = new LoggedMechanism2d(PICTURE_WIDTH, PICTURE_HEIGHT);
   private final LoggedMechanismLigament2d[] spokes = new LoggedMechanismLigament2d[3];
   /** +1 for rollers that turn counter-clockwise on intake, -1 for clockwise. */
-  private final double[] spokeDirection = {-1, +1, -1};
+  private final double[] spokeDirection = {+1, -1, +1};
   /** Center of the lowest roller: straight below the middle one. It is there for cubes. */
   private static final double[] CUBE_ROLLER_CENTER =
       {picturePoint(0.03, ROLLER_GAP)[0], picturePoint(0.03, ROLLER_GAP)[1] - 0.075};
@@ -295,7 +295,8 @@ public final class ChallengeSim {
       deltaTurns = 0; // not touching: the rollers can't move it
     }
     // which way the rollers turn to pull this piece in: the cube goes the opposite way to the cone
-    double inDirection = simPiece == CUBE ? -1.0 : 1.0;
+    // (+1 is the way the motor turns with positive volts when it is not inverted)
+    double inDirection = simPiece == CUBE ? 1.0 : -1.0;
     double endDepth = simPiece == CUBE ? SIM_CUBE_END_DEPTH_INCHES : SIM_CONE_END_DEPTH_INCHES;
     // how far the piece moves for one turn of the rollers
     double inchesPerTurn = SIM_INCHES_PER_ROLLER_TURN * (simPiece == CONE ? SIM_CONE_SLIP : 1.0);
@@ -371,7 +372,6 @@ public final class ChallengeSim {
   /** Which way they were turning to get there: +1, -1, or 0 when nothing is in the way. */
   private double simStopDirection = 0.0;
 
-  /** -1 if your motor is set to Inverted, +1 if not. Asked once each time the robot is enabled. */
   /** The tag's black square is 6.5 in on each side. */
   private static final double SIM_TAG_SIZE_METERS = Units.inchesToMeters(6.5);
   /**
@@ -380,31 +380,6 @@ public final class ChallengeSim {
    */
   private static final double SIM_CAMERA_VIEW_AT_ONE_METER =
       2 * Math.tan(Math.toRadians(29.8)) * 2 * Math.tan(Math.toRadians(24.85));
-
-  private double simMotorDirection = 1.0;
-  private boolean simWasEnabled = false;
-
-  /**
-   * An inverted TalonFX reports and takes everything backwards compared to the pretend motor here,
-   * so find out which way round yours is.
-   */
-  private synchronized void updateSimDirection() {
-    boolean enabled = DriverStation.isEnabled();
-    if (enabled && !simWasEnabled) {
-      MotorOutputConfigs motorOutput = new MotorOutputConfigs();
-      if (motor.getConfigurator().refresh(motorOutput).isOK()) {
-        double direction = motorOutput.Inverted == InvertedValue.Clockwise_Positive ? -1.0 : 1.0;
-        if (direction != simMotorDirection) {
-          // keep the pretend motor where your code thinks it is
-          motorSim.setState(-motorSim.getAngularPositionRad(), 0);
-          simLastRollerTurns = -simLastRollerTurns;
-          simMotorDirection = direction;
-          simStopDirection = 0.0; // worked out again on the next line of update()
-        }
-      }
-    }
-    simWasEnabled = enabled;
-  }
 
   // The TalonFX works out its own pretend current, and it does that as a Kraken X60. The pretend
   // motor here has to be the same kind, or the two disagree and the current reads wrong.
@@ -430,7 +405,8 @@ public final class ChallengeSim {
   private synchronized void stepSimMotor() {
     var simState = motor.getSimState();
     simState.setSupplyVoltage(12.0);
-    double volts = simMotorDirection * simState.getMotorVoltage();
+    // The TalonFX already turns your volts the way Inverted says, so this is the motor's own turn.
+    double volts = simState.getMotorVoltage();
     if (simStopDirection != 0) {
       // a piece is in the rollers and drags on them: some of the volts go into fighting that
       double speed = motorSim.getAngularVelocityRadPerSec();
@@ -451,8 +427,8 @@ public final class ChallengeSim {
     }
     // tell the TalonFX where the pretend motor is, so your code reads it like a real one
     simState.setRawRotorPosition(
-        simMotorDirection * motorSim.getAngularPositionRotations() * ChallengeConstants.GEAR_RATIO);
-    simState.setRotorVelocity(simMotorDirection * motorSim.getAngularVelocityRPM() / 60.0
-        * ChallengeConstants.GEAR_RATIO);
+        motorSim.getAngularPositionRotations() * ChallengeConstants.GEAR_RATIO);
+    simState
+        .setRotorVelocity(motorSim.getAngularVelocityRPM() / 60.0 * ChallengeConstants.GEAR_RATIO);
   }
 }
