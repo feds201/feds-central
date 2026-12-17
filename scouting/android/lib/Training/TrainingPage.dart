@@ -28,28 +28,6 @@ class TrainingPage extends StatefulWidget {
 
 class _TrainingPageState extends State<TrainingPage> {
   // ===== YOUR VARIABLES =====
-  bool LeftStartingZone= true;
-  bool climb= false;
-  bool defense = false;
-  int countYes() {
-    int count = 0;
-    // if (LeftStartingZone== true){
-    //
-    if(LeftStartingZone == true) {
-    count++;
-
-    }
-    if (climb==true) {
-      count ++;
-
-    }
-    if (defense==true){
-      count ++;
-    }
-return(count);
-    }
-
-
 
   @override
 
@@ -68,33 +46,7 @@ return(count);
 
             // ===== LESSON 6: TRUE / FALSE =====
 
-
-
-
-            buildCheckBoxFull('climb', climb, (bool value) {
-              setState(() {
-                climb = value;
-              });
-            }),
-
-            buildCheckBoxFull('defense', defense, (bool value) {
-              setState(() {
-                defense = value;
-
-
-
-
-              });
-            }),
-            buildCheckBoxFull('LeftStartingZone', LeftStartingZone, (bool value){
-            setState(() {
-              LeftStartingZone=value;
-            });
-            }),
-      Text("Yes answers: " + countYes().toString()),
-
-
-      // ===== LESSON 7: COUNTERS =====
+            // ===== LESSON 7: COUNTERS =====
 
             // ===== LESSON 8: CHECKLIST =====
 
