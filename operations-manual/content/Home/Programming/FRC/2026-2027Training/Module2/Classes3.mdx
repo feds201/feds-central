@@ -1,0 +1,207 @@
+---
+Title: Java Classes 3
+---
+
+Great work on the last challenge! Now, we are going to take it up another step. Before moving on to the next section, go back to W3Schools and look through **Java Abstraction** and **Java Interfaces**. After that, return here to learn more about something called IO Interfaces.
+
+Read these resources to learn about IO interfaces first:
+
+- [IO Interfaces | AdvantageKit](https://docs.advantagekit.org/data-flow/recording-inputs/io-interfaces/)
+
+After reading that, you should hopefully understand the main purpose of IO interfaces as a way to enable code replay from logs. Watch this video to better understand how that works:
+
+[Watch the video](https://www.youtube.com/watch?v=8FfwFQcvRmU)
+
+*(It's worth it, I promise!)*
+
+So, now that we have that initial knowledge out of the way, let's break it down.
+
+IO is a strategy for creating subsystems that enables seamless implementation of real-world hardware, simulation, and log replay. It allows you to design a subsystem based on three basic requirements:
+
+- What does it need to do?
+- What will its hardware be?
+- What inputs are required?
+
+Let's first take a look at what a subsystem looks like before implementing IO infrastructure.
+
+[Spindexer.java | FEDS Central](https://github.com/feds201/feds-central/blob/80b7404a6a2934258199f7bdfcfe9f0640501104/robot/2026-rebuilt/src/main/java/frc/robot/subsystems/spindexer/Spindexer.java)
+
+While you read, connect it to the explanation below.
+
+## Understanding the Complete Subsystem
+
+This subsystem is an example of a **direct hardware subsystem**. In this structure, everything related to a mechanism is contained inside one class.
+
+This means the subsystem is responsible for:
+
+- Creating and configuring hardware.
+- Controlling the mechanism.
+- Logging important data.
+- Supporting simulation.
+
+---
+
+### Hardware
+
+All hardware objects are created inside the subsystem.
+
+For example:
+
+```java
+private final TalonFX spindexerMotor;
+```
+
+The constructor initializes the motor and applies its configuration:
+
+```java
+spindexerMotor = new TalonFX(SpindexerConstants.kSpindexerMotorId);
+
+spindexerMotor.getConfigurator().apply(config);
+```
+
+Because the subsystem owns the motor, all motor setup and configuration is kept in one place.
+
+### Logging
+
+Since the subsystem has access to the hardware, it can directly log useful information.
+
+Examples:
+
+```java
+Logger.recordOutput("Robot/Spindexer/VelocityRPS",
+    spindexerMotor.getVelocity().getValueAsDouble());
+
+Logger.recordOutput("Robot/Spindexer/StatorAmps",
+    spindexerMotor.getStatorCurrent().getValueAsDouble());
+```
+
+The subsystem knows what information is important for debugging and records it automatically during every robot loop.
+
+### Simulation
+
+This subsystem also contains everything needed for simulation.
+
+The simulation code can access the motor's simulation state:
+
+```java
+spindexerMotor.getSimState();
+```
+
+This allows simulation tools to update the motor and test the mechanism without a real robot.
+
+### The Big Picture
+
+In this architecture, one class contains:
+
+```text
+SpindexerSubsystem
+│
+├── Hardware
+│   └── TalonFX motor
+│
+├── Configuration
+│   └── Motor settings
+│
+├── Control
+│   └── States and commands
+│
+├── Logging
+│   └── Position, velocity, current
+│
+└── Simulation
+    └── Motor simulation support
+```
+
+## What's Missing?
+
+There is one thing missing: **replay support**.
+
+Hopefully, you watched the video at the top of this training and understand why replay is so important.
+
+Everything needed to run and test the mechanism is located in one place.
+
+This approach is simple and easy to understand, but it can become a problem when subsystems become too large.
+
+## Another Video:
+
+Before you continue, watch this video I made: [https://youtu.be/d3BGAf8aIo4](https://youtu.be/d3BGAf8aIo4)
+## The Problem
+
+Now, look at this subsystem:
+
+[IntakeSubsystem.java | FEDS Central](https://github.com/feds201/feds-central/blob/80b7404a6a2934258199f7bdfcfe9f0640501104/robot/2026-rebuilt/src/main/java/frc/robot/subsystems/intake/IntakeSubsystem.java)
+
+Can you figure out what's going on here?
+
+I can't, and I wrote some of it.
+
+Just like the subsystem above, this file contains everything the subsystem needs. Again, we're still missing replay support.
+
+While a little more complex, IO solves many of these problems.
+
+## Learning the Rest of This Lesson
+
+To learn the rest of this lesson, you're going to talk to FedsBot.
+
+To start, ask in the programming channel (you could also DM it):
+
+> @fedsbot explain how we used IO in our spindexer subsystem. I want an explanation of:
+>
+> 1. How subsystem functions are split between the base interface, the TalonFX and simulation implementations, and the subsystem class.
+> 2. How the subsystem would function differently if the code was run on a real robot, a simulated robot, or a replay of a log.
+> 3. The main things in each file that differentiate IO from standard subsystem programming, like that found in Spindexer.java of Pull Request #141.
+
+After this, ask follow-up questions about anything you're confused about.
+
+You want to make sure you understand why IO is split into the layers it is and what each layer is responsible for.
+
+After you feel comfortable with Spindexer, ask about the Intake Rack subsystem and work on understanding that one, too!
+
+FedsBot should be able to answer most of your questions. If you're still confused, though, feel free to ask a lead or mentor for clarification.
+
+---
+
+## Your New (and Improved) Challenge
+
+Go back to the subsystem that you designed previously. Your task is to break it down into IO layers.
+
+Here is what you will do:
+
+1. **Create an interface (`ArmIO`)** that contains the inputs from the motor. Your interface methods should cover everything your subsystem needs to do.
+
+   A great place to look for examples is the 2026-rebuilt codebase! The RackIO or HoodIO implementations would be great places to start.
+
+2. **Create the IO layer (`ArmIOTalonFX`)** that implements the methods defined by the interface and adds values to the inputs. Make sure you use `StatusSignal` objects to retrieve inputs from your motor!
+
+3. **Create the subsystem layer.** Just like the examples, some things, such as state control, commands, and anything else related to outputs, will continue to live in this layer.
+
+4. **Update your RobotContainer** so that it functions properly with the new IO layer.
+
+5. **Set up your arm instantiation.** It should look something like this:
+
+```java
+if (RobotController.isReal()) {
+
+    // Real robot
+    arm = new Arm(new ArmIOTalonFX());
+
+} else {
+
+    // Simulation / replay case
+    // Assume replay since simulation is not yet implemented
+    arm = new Arm(new ArmIO() {});
+
+}
+```
+
+6. **Test your implementation!** Once everything is ready, try it out on the arm mechanism again. Make sure it all works as expected!
+
+---
+
+## To Complete This Lesson
+
+Paste your updated `ArmIO.java`, `ArmIOTalonFX.java`, and `ArmSubsystem.java` code into this lesson's tab in your training document.
+
+**Code must be pasted as text. Screenshots will not be accepted.**
+
+You will need a lead sign-off to complete this lesson.
