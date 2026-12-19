@@ -21,7 +21,6 @@ public class ControllerBindings {
 
     rollerSubsystem = container.getRollerSubsystem();
 
-    // TODO: impl me - bind your buttons to commands here.
     driver.x().onTrue(rollerSubsystem.setStateCommand(roller_state.INTAKE_NORMAL))
         .onFalse(rollerSubsystem.setStateCommand(roller_state.STOP));
     driver.y().onTrue(rollerSubsystem.setStateCommand(roller_state.INTAKE_REVERSE))
@@ -31,8 +30,10 @@ public class ControllerBindings {
     driver.a().onTrue(rollerSubsystem.setStateCommand(roller_state.PULL_UNTIL_STALL));
     driver.b().onTrue(rollerSubsystem.setStateCommand(roller_state.EJECT));
 
+    // NOTE: [p1] RT release clears JAMMED (before eject end cleared it so it turned off w/ RT held)
     driver.rightTrigger().onTrue(rollerSubsystem.setStateCommand(roller_state.JAM_DETECT_IN))
-        .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT));
+        .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT)
+            .andThen(() -> rollerSubsystem.setJamFlag(false)));
 
     driver.rightBumper().onTrue(rollerSubsystem.setStateCommand(roller_state.VISION_DISTANCE_WAIT))
         .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT));

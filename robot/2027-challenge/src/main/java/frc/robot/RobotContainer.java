@@ -13,7 +13,6 @@ public class RobotContainer extends ControllerBindings {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController operaterController = new CommandXboxController(1);
 
-  // TODO: impl me - create your subsystems here
   RollerSubsystem rollerSubsystem;
 
   public RollerSubsystem getRollerSubsystem() {
@@ -27,12 +26,9 @@ public class RobotContainer extends ControllerBindings {
         rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
         break;
       case SIM:
-
-        // i didnt implement lowkey, so just using talonfx for sim too
         rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
         break;
       case REPLAY:
-        // i didnt implement lowkey, same as sim
         rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
         break;
       default:
