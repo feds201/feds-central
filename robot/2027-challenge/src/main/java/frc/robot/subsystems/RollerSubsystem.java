@@ -6,18 +6,20 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Volts;
-import java.util.function.DoubleSupplier;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.JamIndicator;
-import frc.robot.RobotMap;
 import frc.robot.util.ReadingsInWindow;
 
+/**
+ * The end effector's rollers. Every behaviour is a command made by one of the public methods below.
+ * Each one requires this subsystem and leaves the motor stopped when it ends or is cancelled.
+ */
 public class RollerSubsystem extends SubsystemBase {
 
   // NOTE: [p1] consts here (before in RobotMap which can get overwhelming with all constants) + a redeploy for every tweak)
@@ -47,38 +49,10 @@ public class RollerSubsystem extends SubsystemBase {
   private static final LoggedNetworkNumber kEdgeOffVoltsFactor =
       new LoggedNetworkNumber(kTuningFolder + "EdgeOffVoltsFactor", 0.1);
 
-  public enum roller_state {
-    // NOTE: [p2] one state per line (before all wrapped together so hard to read)
-    INTAKE_NORMAL(kInVolts),
-    INTAKE_REVERSE(kOutVolts),
-    STOP(() -> 0.0),
-    PULL_UNTIL_STALL(kInVolts),
-    JAM_DETECT_IN(kInVolts),
-    EJECT(kOutVolts),
-    VISION_DISTANCE_WAIT(() -> 0.0),
-    VISION_PULL_UNTIL_STALL(kInVolts),
-    EDGE_OFF(() -> kOutVolts.get() * kEdgeOffVoltsFactor.get());
-
-    // read each time the state is applied, so a tuned value takes effect on the next state change
-    private final DoubleSupplier targetVolts;
-
-    roller_state(DoubleSupplier targetVolts) {
-      this.targetVolts = targetVolts;
-    }
-
-    public Voltage getVoltage() {
-      return Volts.of(targetVolts.getAsDouble());
-    }
-  }
-
-  private double currentCount = 0;
-  private final ReadingsInWindow stallReadings = new ReadingsInWindow();
-  private RollerIO io;
+  private final RollerIO io;
   private final RollerIOInputsAutoLogged inputs = new RollerIOInputsAutoLogged();
-  private roller_state currentState = roller_state.STOP;
-  private Timer stateTimer = new Timer();
-  private Timer tagLastSeenTimer = new Timer();
-  private boolean jamFlag = false;
+  private final ReadingsInWindow stallReadings = new ReadingsInWindow();
+  private final Timer stallDetectionTimer = new Timer();
 
   public RollerSubsystem(RollerIO io) {
     this.io = io;
@@ -89,88 +63,13 @@ public class RollerSubsystem extends SubsystemBase {
     io.updateInputs(inputs);
     Logger.processInputs("Roller", inputs);
 
-    switch (currentState) {
-      // NOTE: [p2] empty cases merged (before each had its own empty break, which is more clutter)
-      case INTAKE_NORMAL:
-      case INTAKE_REVERSE:
-      case STOP:
-        // no periodic behavior needed: setState already applied the voltage
-        break;
-
-      case PULL_UNTIL_STALL:
-        pullUntilStall();
-        break;
-      case EJECT:
-        if (stateTimer.hasElapsed(kOuttakeSeconds.get())) {
-          setState(roller_state.STOP);
-        }
-        break;
-      case JAM_DETECT_IN:
-        // ignore initial current spike
-        if (!stateTimer.hasElapsed(kIgnoreStartSeconds.get()))
-          break;
-
-        if (isStalled()) {
-          // NOTE: [p1] reusing same stall detection (DRY) (before 1 spike over 39A was considered a jam, could falsely trigger)
-          if (isConeShortOfEnd()) {
-            setJamFlag(true);
-            setState(roller_state.EJECT);
-          } else {
-            setState(roller_state.EDGE_OFF);
-          }
-        }
-        break;
-      case VISION_DISTANCE_WAIT:
-        if (RobotMap.VisionConstants.isAprilTagInRange()) {
-          tagLastSeenTimer.restart();
-          setState(roller_state.VISION_PULL_UNTIL_STALL);
-        }
-
-        break;
-      case VISION_PULL_UNTIL_STALL: {
-        double tagDistance = RobotMap.VisionConstants.getAprilTagDistance();
-        if (tagDistance > 0) {
-          tagLastSeenTimer.restart();
-        }
-        // NOTE: [p0] stop if tag too far or gone 2s (before RB never stopped once it started)
-        boolean tagTooFar = tagDistance > RobotMap.VisionConstants.kTagDistanceThreshold.get()
-            + RobotMap.VisionConstants.kTagStopHysteresisMeters.get();
-        boolean tagLost =
-            tagLastSeenTimer.hasElapsed(RobotMap.VisionConstants.kTagLostSeconds.get());
-        if (tagTooFar || tagLost) {
-          setState(roller_state.VISION_DISTANCE_WAIT);
-          break;
-        }
-        pullUntilStall();
-        break;
-      }
-
-      case EDGE_OFF:
-        currentCount++;
-        if (currentCount > kBackOffLoops.get()) {
-          setState(roller_state.STOP);
-        }
-        break;
-      default:
-        break;
-    }
-
-    Logger.recordOutput("Robot/Roller/State", currentState.toString());
-    Logger.recordOutput("Robot/Roller/TimerSeconds", stateTimer.get());
-    Logger.recordOutput("Robot/Roller/AprilTagDistance",
-        RobotMap.VisionConstants.getAprilTagDistance());
-    Logger.recordOutput("Robot/Roller/JamFlag", jamFlag);
+    Command running = getCurrentCommand();
+    Logger.recordOutput("Robot/Roller/Command", running == null ? "None" : running.getName());
+    Logger.recordOutput("Robot/Roller/Stalled", isStalled());
+    Logger.recordOutput("Robot/Roller/ShortOfConeLength", isShortOfConeLength());
   }
 
-  private void pullUntilStall() {
-    // ignore initial current spike
-    if (!stateTimer.hasElapsed(kIgnoreStartSeconds.get()))
-      return;
-
-    if (isStalled()) {
-      setState(roller_state.EDGE_OFF);
-    }
-  }
+  // ---- Readings ----
 
   public double getPositionRotations() {
     return inputs.rollerMotorPositionRotations;
@@ -180,48 +79,136 @@ public class RollerSubsystem extends SubsystemBase {
     return inputs.rollerMotorCurrentAmps;
   }
 
-  public roller_state getCurrentState() {
-    return currentState;
-  }
-
-  public void setVoltage(Voltage voltage) {
-    io.setVoltage(voltage);
-  }
-
-  public void setPosition(Angle position) {
-    io.setPosition(position);
-  }
-
-  public void setState(roller_state state) {
-    setPosition(Rotations.of(0));
-    setVoltage(state.getVoltage());
-    stateTimer.reset();
-    stateTimer.start();
-    currentState = state;
-    currentCount = 0;
-    stallReadings.reset();
-  }
-
   // NOTE: [p1] stall = 16 of last 20 (before counted to 16 w/o reset so spread out spikes = stall)
-  /** Records this current reading and returns true when the rollers have stalled. */
-  private boolean isStalled() {
-    stallReadings.add(getCurrentAmps() >= kRollerStallCurrentAmps.get());
+  /**
+   * True when enough recent current readings of the running pull (after the ignore time) were at
+   * stall current. Every roller command starts with a fresh window, so this never describes an
+   * older command.
+   */
+  public boolean isStalled() {
     return stallReadings.isTriggered();
   }
 
-  /** True when the rollers have turned less than a whole cone's length since the state began. */
-  private boolean isConeShortOfEnd() {
+  /** True when the rollers have turned less than a cone's length since the last pull started. */
+  public boolean isShortOfConeLength() {
     return getPositionRotations() < kConeLengthRotations.get();
   }
 
-  public void setJamFlag(boolean flagStatus) {
-    this.jamFlag = flagStatus;
-    // NOTE: [p0] JamIndicator shows the jam on elastic (before never called so JAMMED never shown)
-    JamIndicator.setJammed(flagStatus);
+  // ---- Commands ----
+  // NOTE: [p2] removed unused code + imports
+
+  // NOTE: cmds are built from 3 parts: start (once at the beginning), run (every loop), end (once
+  // when it stops or gets cancelled). startEnd = start + end, so X sets volts on press and stops on
+  // release. runOnce = just start, then the cmd is done right away
+  // NOTE: each cmd holds its whole behavior in one spot (before buttons did setState and the
+  // switch in periodic did the logic, so one behavior was split across places)
+  // NOTE: withName so logs (CommandsAll/, Robot/Roller/Command) show "RunIn" (before every cmd
+  // showed up as InstantCommand or SequentialCommandGroup so u couldnt tell them apart)
+  /** Runs the rollers in while scheduled (hold X). */
+  public Command runIn() {
+    return startEnd(() -> begin(kInVolts.get()), this::stopMotor).withName("RunIn");
   }
 
-  // NOTE: [p2] removed unused code + imports
-  public Command setStateCommand(roller_state state) {
-    return runOnce(() -> setState(state));
+  /** Runs the rollers out while scheduled (hold Y). */
+  public Command runOut() {
+    return startEnd(() -> begin(kOutVolts.get()), this::stopMotor).withName("RunOut");
+  }
+
+  /** Pulls in until the rollers stall, then stops. Ends as soon as they stall. */
+  public Command pullUntilStalled() {
+    return startRun(() -> {
+      restartStallDetection();
+      begin(kInVolts.get());
+    }, this::recordStallReading)
+        .until(this::isStalled)
+        .finallyDo(this::stopMotor)
+        .withName("PullUntilStalled");
+  }
+
+  /** Turns the rollers out gently for a few loops, to ease off a cone pressed against the end. */
+  public Command backOff() {
+    AtomicInteger loops = new AtomicInteger(); // this command's own loop count
+    return startRun(() -> {
+      loops.set(0);
+      begin(kOutVolts.get() * kEdgeOffVoltsFactor.get());
+    }, loops::incrementAndGet)
+        .until(() -> loops.get() > kBackOffLoops.get())
+        .finallyDo(this::stopMotor)
+        .withName("BackOff");
+  }
+
+  /** Pulls the cone in until it is seated at the end of the rollers, then backs off (tap A). */
+  public Command seatCone() {
+    return pullUntilStalled().andThen(backOff()).withName("SeatCone");
+  }
+
+  /** Runs the rollers out for the eject time (tap B). */
+  public Command eject() {
+    Timer timer = new Timer(); // this command's own timer
+    return startEnd(() -> {
+      timer.restart();
+      begin(kOutVolts.get());
+    }, this::stopMotor)
+        .until(() -> timer.hasElapsed(kOuttakeSeconds.get()))
+        .withName("Eject");
+  }
+
+  /**
+   * Hold RT. Pulls the cone in until the rollers stall. If they stalled before turning a cone's
+   * length, the cone is jammed: show it on the dashboard and eject. Otherwise it is seated: back
+   * off.
+   */
+  public Command seatConeOrRejectJam() {
+    return pullUntilStalled()
+        .andThen(Commands.either(
+            showJammed(true).andThen(eject()),
+            backOff(),
+            // NOTE: [p1] reusing same stall detection (DRY) (before 1 spike over 39A was considered a jam, could falsely trigger)
+            this::isShortOfConeLength))
+        .withName("SeatConeOrRejectJam");
+  }
+
+  /** Release RT. Clears the jam light and ejects. */
+  public Command ejectAndClearJam() {
+    return showJammed(false).andThen(eject()).withName("EjectAndClearJam");
+  }
+
+  // ---- Simple actions, used only by the commands above ----
+
+  /** Starts a command: forgets the last command's stall readings, then applies the voltage. */
+  private void begin(double volts) {
+    stallReadings.reset();
+    applyVolts(volts);
+  }
+
+  private void applyVolts(double volts) {
+    io.setVoltage(Volts.of(volts));
+  }
+
+  private void stopMotor() {
+    applyVolts(0);
+  }
+
+  /** Restarts the ignore time and zeroes the roller position, for a new pull. */
+  private void restartStallDetection() {
+    io.setPosition(Rotations.of(0));
+    stallDetectionTimer.restart();
+  }
+
+  /** Records one stall reading for the running pull. */
+  private void recordStallReading() {
+    // the current spikes as the motor starts, so readings only count after the ignore time
+    if (stallDetectionTimer.hasElapsed(kIgnoreStartSeconds.get())) {
+      stallReadings.add(getCurrentAmps() >= kRollerStallCurrentAmps.get());
+    }
+  }
+
+  /** Command that turns the dashboard's JAMMED light on or off. Needs no subsystem. */
+  private static Command showJammed(boolean jammed) {
+    return Commands.runOnce(() -> {
+      // NOTE: [p0] JamIndicator shows the jam on elastic (before never called so JAMMED never shown)
+      JamIndicator.setJammed(jammed);
+      Logger.recordOutput("Robot/Jammed", jammed);
+    }).withName(jammed ? "ShowJammed" : "ClearJammed");
   }
 }
