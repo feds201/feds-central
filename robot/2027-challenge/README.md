@@ -82,8 +82,8 @@ What you will see:
 
 What the pretend hardware does:
 
-- Positive volts pull the cone in. The cube goes the opposite way, like on the real end effector: negative volts pull it in.
-- If you set your motor to Inverted, the simulator follows it.
+- With your motor at its default settings, negative volts pull the cone in and positive volts push it out, like on the real end effector. The cube goes the opposite way.
+- If you set your motor to Inverted, the rollers turn the other way, like on a real motor.
 - Your motor's position, velocity and stator current read like the real ones. Read them the normal way, from your `TalonFX`.
 - The pretend Limelight sees AprilTag 23 while the cone is outside the rollers, and reports how far away it is.
 

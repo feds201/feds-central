@@ -4,12 +4,10 @@ import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Celsius;
 import static edu.wpi.first.units.Units.Rotation;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volt;
 import static edu.wpi.first.units.Units.Volts;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -21,10 +19,11 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.ChallengeSim;
-import frc.robot.RobotMap;
 import frc.robot.RobotMap.*;
 
 public class RollerIOTalonFX implements RollerIO {
+  // NOTE: [p3] CAN id lives w/ the motor (before it was in RobotMap, far from its use)
+  private static final int kRollerMotorId = 61;
 
   private final TalonFX rollerMotor;
   private final StatusSignal<Angle> rollerMotorPosition;
@@ -35,11 +34,10 @@ public class RollerIOTalonFX implements RollerIO {
 
   private final TalonFXConfiguration config;
   private final VoltageOut vOut = new VoltageOut(0);
-  private final NeutralOut nOut = new NeutralOut();
 
 
   public RollerIOTalonFX() {
-    rollerMotor = new TalonFX(RollerConstants.kRollerMotorId);
+    rollerMotor = new TalonFX(kRollerMotorId);
     rollerMotorPosition = rollerMotor.getPosition();
     rollerMotorVelocity = rollerMotor.getVelocity();
     rollerMotorAppliedVoltage = rollerMotor.getMotorVoltage();
@@ -82,11 +80,6 @@ public class RollerIOTalonFX implements RollerIO {
   @Override
   public void setVoltage(Voltage volts) {
     rollerMotor.setControl(vOut.withOutput(volts));
-  }
-
-  @Override
-  public void stop() {
-    rollerMotor.setControl(nOut);
   }
 
   @Override
