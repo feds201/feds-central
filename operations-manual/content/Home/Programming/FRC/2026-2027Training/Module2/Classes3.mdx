@@ -169,7 +169,19 @@ Here is what you will do:
 
 1. **Create an interface (`ArmIO`)** that contains the inputs from the motor. Your interface methods should cover everything your subsystem needs to do.
 
-   A great place to look for examples is the 2026-rebuilt codebase! The RackIO or HoodIO implementations would be great places to start.
+   **IMPORTANT NOTE**: every method must be both empty and `default`. This is the first time you will be creating an interface, so make sure you understant this big difference between it and just another class!
+
+   Example of what is expected for an interface:
+
+   ```java
+   public interface ArmIO {
+       default void updateInputs(ArmIOInputs inputs) {}
+       default void setMotorPower(double power) {}
+       //These methods are created correctly for our interface. Note that you will need more code in your interface than just this!
+   }
+   ```
+
+   A great place to look for examples is the 2026-rebuilt codebase! The `RackIO` or `ShooterHoodIO` implementations would be great places to start.
 
 2. **Create the IO layer (`ArmIOTalonFX`)** that implements the methods defined by the interface and adds values to the inputs. Make sure you use `StatusSignal` objects to retrieve inputs from your motor!
 
@@ -183,13 +195,13 @@ Here is what you will do:
 if (RobotController.isReal()) {
 
     // Real robot
-    arm = new Arm(new ArmIOTalonFX());
+    arm = new ArmSubsystem(new ArmIOTalonFX());
 
 } else {
 
     // Simulation / replay case
     // Assume replay since simulation is not yet implemented
-    arm = new Arm(new ArmIO() {});
+    arm = new ArmSubsystem(new ArmIO() {});
 
 }
 ```
