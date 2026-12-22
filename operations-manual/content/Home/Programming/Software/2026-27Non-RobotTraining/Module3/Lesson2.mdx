@@ -1,0 +1,106 @@
+# Lesson 2
+
+## 🎯 Goal
+
+Put widgets **where you want them** on the screen.
+
+# Start here
+
+Do **The Pull First Rule**. Add a heading to your Training Page: `const Text('MODULE 3 LESSON 2'),`
+
+# `Column` and `Row`
+
+`Column` stacks its `children` **top to bottom**. `Row` puts them **left to right**.
+
+Each has two directions:
+
+| | Main axis | Cross axis |
+| --- | --- | --- |
+| `Column` | up and down | left and right |
+| `Row` | left and right | up and down |
+
+```dart
+SizedBox(
+  width: double.infinity,
+  height: 200,
+  child: Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: const [
+      Text('Auton'),
+      Text('Teleop'),
+    ],
+  ),
+),
+```
+
+- `mainAxisAlignment` places children along the main axis: `start`, `center`, `end`, `spaceBetween`, `spaceEvenly`.
+- `crossAxisAlignment` places them the other way: `start`, `center`, `end`, `stretch`.
+
+# `SizedBox` and `Padding`
+
+`SizedBox` is a box with a set size. Use it to size something or to leave a gap.
+
+```dart
+const SizedBox(height: 20),                    // a gap
+SizedBox(
+  width: double.infinity,                      // as wide as allowed
+  height: 60,
+  child: ElevatedButton(
+    onPressed: () {},
+    child: const Text('Big button'),
+  ),
+),
+```
+
+`width` is side to side, `height` is top to bottom, and `double.infinity` means "as big as my parent allows". On a page that scrolls, don't use `height: double.infinity`: there is no bottom, so Flutter gives an error.
+
+`Padding` adds space **around its child**. `EdgeInsets` says how much:
+
+```dart
+const EdgeInsets.all(8)                          // every side
+const EdgeInsets.symmetric(horizontal: 16)       // left and right
+const EdgeInsets.only(top: 12)                   // just one side
+```
+
+# Yellow and black stripes
+
+Those stripes mean **overflow**: the children need more room than there is. In a `Row`, wrap a child in `Expanded` to give it only the space that is **left over**.
+
+```dart
+Row(
+  children: const [
+    Icon(Icons.info),
+    Expanded(child: Text('A very long note about this robot that keeps going')),
+  ],
+),
+```
+
+# Task
+
+Under your heading, build a small **match header**:
+
+1. A `Row` with two `Text` widgets (`Match 12` and `Team 201`), spread to opposite ends.
+2. A `SizedBox` gap.
+3. A full-width button labeled `Start`.
+4. `Padding` around the whole thing.
+5. **Break it on purpose:** add `SizedBox(width: 3000),` inside the `Row`. See the stripes, then delete it.
+
+<details>
+<summary>Stuck? Open the hint</summary>
+
+Start with `Padding`, give it a `Column` as its `child`, then put the `Row`, the gap and the button in `children`. For the ends, use `MainAxisAlignment.spaceBetween`.
+
+</details>
+
+✅ **Checkpoint:** the two texts are at opposite ends and the button fills the width.
+
+Commit: `Module 3 Lesson 2: match header layout`
+
+## To complete this lesson
+
+Add these to this lesson's tab in your training doc:
+
+1. The **link to your commit**
+2. What causes the yellow and black stripes?
+3. Which direction is the main axis of a `Row`?

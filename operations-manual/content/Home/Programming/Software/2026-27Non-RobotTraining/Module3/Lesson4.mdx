@@ -1,0 +1,99 @@
+# Lesson 4
+
+## 🎯 Goal
+
+Make your widgets **do something** when someone uses them.
+
+# Start here
+
+Do **The Pull First Rule**. You'll keep using your box from Lesson 3.
+
+# Reading `() {}`
+
+This is a function with no name: code you hand to a widget to run **later**.
+
+```dart
+() { }             // takes nothing
+(bool value) { }   // is given a true/false value
+```
+
+- `( )` is what the function **receives**.
+- `{ }` is what it **does**.
+
+# `onPressed` and `onChanged`
+
+```dart
+ElevatedButton(
+  onPressed: () {
+    print('Pressed');       // runs on every press
+  },
+  child: const Text('Press me'),
+),
+
+Checkbox(
+  value: climbed,
+  onChanged: (bool? value) {  // gives you the new value
+    setState(() {
+      climbed = value!;
+    });
+  },
+),
+```
+
+`bool?` means the value could be empty (null). `value!` says "it isn't empty here". `climbed` is the variable you made in Module 2.
+
+In our team components, `onChanged` is a function **you pass in**. Calling `onChanged(true);` sends `true` back to the page.
+
+# `setState` refresher
+
+Changing a variable does **not** redraw the screen. `setState` tells Flutter to draw it again.
+
+```dart
+changeC = !changeC;                 // value changes, screen doesn't
+
+setState(() {
+  changeC = !changeC;               // value changes and screen updates
+});
+```
+
+`!` means NOT, so this flips true and false. Declare the variable with your other variables, **not inside `build`**, or it resets on every redraw.
+
+# `GestureDetector`
+
+A `Container` has no `onPressed`. Wrap it in a `GestureDetector` to make it tappable:
+
+```dart
+GestureDetector(
+  onTap: () {
+    // your code here
+  },
+  child: Container( /* your box */ ),
+),
+```
+
+# Task
+
+1. Change `changeC` back to `false`.
+2. Wrap your Lesson 3 box in a `GestureDetector`.
+3. In `onTap`, flip `changeC` **without** `setState`. Tap it. What happens?
+4. Add `setState` and tap again.
+5. Make the text inside the box change too.
+
+<details>
+<summary>Stuck? Open the hint</summary>
+
+For the text, use the same `? :` shortcut: `Text(changeC ? 'ON' : 'OFF')`. Remove any `const` around it.
+
+</details>
+
+✅ **Checkpoint:** tapping the box changes both its color and its text, back and forth.
+
+Commit: `Module 3 Lesson 4: tappable box`, then **push** with **Git → Push…**
+
+## To complete this lesson
+
+Add these to this lesson's tab in your training doc:
+
+1. The **link to your commit**
+2. What happened before you added `setState`, and why?
+3. What is the difference between `() {}` and `(bool value) {}`?
