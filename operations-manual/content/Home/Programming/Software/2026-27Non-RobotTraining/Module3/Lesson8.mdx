@@ -1,0 +1,61 @@
+# Lesson 8
+
+## 🎯 Goal
+
+**Design, then build** your own widget.
+
+# Start here
+
+Do **The Pull First Rule**.
+
+# Task 1: sketch it
+
+Open [Excalidraw](https://excalidraw.com) and draw a small widget a scouter could use. Keep it to about 10 minutes. Label each piece: `Container`, `Row`, `Column`, `Text`, button.
+
+# Task 2: build it
+
+Make a new file, `lib/components/yourname_widget.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+
+Widget buildMyWidget(String title, bool value, Function(bool) onChanged) {
+  return Container(); // replace with your design
+}
+```
+
+Your widget needs:
+
+- A `Container` with a `BoxDecoration`
+- A `Row` or `Column`
+- A `Text` with a `TextStyle`
+- A button or `GestureDetector` that calls `onChanged`
+
+Rename `buildMyWidget` to something that says what it does.
+
+# Task 3: use it
+
+In your Training Page, import the file, add a variable, and use your widget:
+
+```dart
+import 'package:scout_ops_android/components/yourname_widget.dart';
+```
+
+<details>
+<summary>Stuck? Open the hint</summary>
+
+Look at `buildCheckBox` in `CheckBox.dart`. The page owns the value and calls `setState`. Your widget only shows it and reports changes through `onChanged`.
+
+</details>
+
+✅ **Checkpoint:** it looks close to your sketch and changes when tapped.
+
+Commit: `Module 3 Lesson 8: my own widget`
+
+## To complete this lesson
+
+Add these to this lesson's tab in your training doc:
+
+1. The **link to your sketch** (or a picture of it) and to your commit
+2. What did you change from the sketch, and why?
+3. Explain your widget to a lead, line by line

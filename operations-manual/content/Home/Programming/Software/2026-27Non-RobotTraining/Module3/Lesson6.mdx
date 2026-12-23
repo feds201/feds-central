@@ -1,0 +1,77 @@
+# Lesson 6
+
+## 🎯 Goal
+
+Add **your own variable** to Auton and see it work in the app.
+
+> This is practice. **Don't merge it** into `main`.
+
+# Start here
+
+Do **The Pull First Rule**. We'll add `bumps`, a whole number. Put it **last** every time.
+
+# Task 1: `DataBase.dart`, class `AutonPoints`
+
+```dart
+int bumps = 0;                       // with the other variables
+
+this.passing,
+this.bumps,                          // constructor
+
+"passing": passing,
+"bumps": bumps                       // toJson (note the comma above)
+
+_toInt(json['passing']),
+_toInt(json['bumps']),               // fromJson
+```
+
+Old saved matches have no `bumps`, and `_toInt` turns that into `0`.
+
+# Task 2: the places that create it
+
+The constructor now needs five values.
+
+- `lib/Match_Pages/match_page.dart`: find `AutonPoints(0.0, 0, false, 0)` and add one more `0`.
+- `lib/Match_Pages/match/Auton.dart`:
+
+```dart
+late int bumps;                                  // with the other variables
+
+bumps = widget.matchRecord.autonPoints.bumps;    // in initState
+```
+
+Then add `bumps,` after `passing` in **both** `AutonPoints(...)` calls.
+
+# Task 3: put it on the screen
+
+In `Auton.dart`, under the **Passing** counter:
+
+```dart
+buildCounterFull("Bumps", bumps, (int value) {
+  setState(() {
+    bumps = value;
+  });
+  UpdateData();
+}, color: Colors.amber),
+```
+
+**Hot restart**, open a match and tap the counter. Leave the page and come back.
+
+<details>
+<summary>Stuck? Open the hint</summary>
+
+Read the first error only. "Too few positional arguments" means one `AutonPoints(...)` is still missing its fifth value.
+
+</details>
+
+✅ **Checkpoint:** the counter works and keeps its number when you come back.
+
+Commit: `Module 3 Lesson 6: add bumps to auton`
+
+## To complete this lesson
+
+Add these to this lesson's tab in your training doc:
+
+1. The **link to your commit**
+2. List every place you had to edit
+3. Why did `match_page.dart` need a change?

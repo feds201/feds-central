@@ -1,0 +1,62 @@
+# Lesson 7
+
+## 🎯 Goal
+
+Send `bumps` in the CSV and keep **every list in the same order**.
+
+> ⚠️ **Do not press Sync** in the scanner during this lesson. Practice data must not reach our real database.
+
+# Start here
+
+Do **The Pull First Rule**.
+
+# Task 1: `toCsv`
+
+In `AutonPoints`, add `$bumps` at the end:
+
+```dart
+return '${total_shooting_time.toStringAsFixed(2)},$amountOfShooting,${climb ? 1 : 0},$passing,$bumps';
+```
+
+It's last in Auton, but in the **middle** of the full row. Everything from TeleOp onward moves over by one.
+
+# Task 2: the scanner
+
+**Leave the `android` folder and go to the `scan` folder.** `android` is the scouting app and `scan` is the scanner app, so these changes go in `scan`. Add `bumps` **right after auton passing** in each spot:
+
+| File | Where | Add |
+| --- | --- | --- |
+| `scout_ops_service.dart` | `csvHeaders` | `AutonBumps,` |
+| `neon_database.dart` | `ensureTable` | `auton_bumps INTEGER,` |
+| `neon_database.dart` | `columns` list | `'auton_bumps',` |
+| `neon_database.dart` | `ON CONFLICT` list | `auton_bumps = EXCLUDED.auton_bumps,` |
+
+Both files are in `scan/lib/services/`.
+
+# Task 3: check the columns
+
+1. In `lib/components/QrGenerator.dart`, temporarily add `print(widget.matchRecord.toCsv());` under the other prints.
+2. Open a match's QR code and copy the printed row.
+3. In a Google Sheet, paste `csvHeaders` (without quotes) in row 1 and your row in row 2. Use **Data → Split text to columns** on each.
+4. Check that `bumps` is under `AutonBumps`.
+5. **Break it:** delete `AutonBumps` from row 1 and shift the cells left. What lands under the wrong name?
+6. Remove the temporary `print`.
+
+Leave comments empty, since a comma inside one would confuse the spreadsheet split.
+
+# Also know about
+
+- `lib/services/NeonMatchService.dart` uploads straight from the tablet. It reads values **by name**, then puts them into numbered slots (`$9`, `$10`...). **Read it, don't edit it.** A real new variable must be added there too.
+- `CREATE TABLE IF NOT EXISTS` does **not** add columns to a table that already exists. For a real change, the database column has to be added separately. Ask a lead.
+
+✅ **Checkpoint:** every value lines up under the right header.
+
+Commit: `Module 3 Lesson 7: bumps in csv and scanner`
+
+## To complete this lesson
+
+Add these to this lesson's tab in your training doc:
+
+1. The **link to your commit**
+2. What happened when you broke the order?
+3. Which files would you check when adding a real variable?

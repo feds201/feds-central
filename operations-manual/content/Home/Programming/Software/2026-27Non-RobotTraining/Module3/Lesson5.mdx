@@ -1,0 +1,60 @@
+# Lesson 5
+
+## 🎯 Goal
+
+Understand what `DataBase.dart` does and follow a value through it.
+
+> **Heads up:** this is how our data works **now**. We plan to move to JSON or something similar. Learn how data **travels**, and expect the format to change.
+
+# Start here
+
+Do **The Pull First Rule**, stay on `training-yourname`, and open `lib/services/DataBase.dart`.
+
+# What it's for
+
+It defines **what a scouting record holds**, saves data on the tablet, and turns a record into formats we can store or send.
+
+A `MatchRecord` holds match info (team, match, scouter and so on) plus three parts:
+
+- `AutonPoints`
+- `TeleOpPoints`
+- `EndPoints`
+
+(`PitRecord`, for pit scouting, is in the same file and works a bit differently.)
+
+# The pieces of a part
+
+| Piece | What it does |
+| --- | --- |
+| Variables | Hold the values |
+| Constructor | Creates one. Its values are **in order** |
+| `toJson` | Writes values with a **name** for each |
+| `fromJson` | Reads them back by that name |
+| `toCsv` | Writes values **in order**, separated by commas. This goes in the QR code |
+
+```dart
+AutonPoints(12.5, 3, true, 2)
+// time, shots, climb, passing
+
+toCsv()  ->  "12.50,3,1,2"
+```
+
+Swap two numbers and nothing crashes. The data is just **wrong**, which is why order matters so much.
+
+# Task
+
+In `AutonPoints`, `TeleOpPoints` and `EndPoints`:
+
+1. Find `passing` (spelled `Passing` in one of them). Write down every line where it appears in each part.
+2. Find which part's `toCsv` uses a `fields` list.
+3. By hand, write the `toCsv` result for `AutonPoints(8.0, 5, false, 1)`.
+
+✅ **Checkpoint:** you can point to the constructor, `toJson`, `fromJson` and `toCsv` of each part.
+
+## To complete this lesson
+
+Add these to this lesson's tab in your training doc:
+
+1. Your answer to Task 3
+2. What is the difference between `toJson` and `toCsv`?
+3. Why can a wrong order be worse than a crash?
