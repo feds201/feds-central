@@ -1,0 +1,52 @@
+{
+  "NTProvider": {
+    "types": {
+      "/AdvantageKit/RealOutputs/EndEffector/Mechanism": "Mechanism2d",
+      "/FMSInfo": "FMSInfo",
+      "/SmartDashboard/JammedLight": "Mechanism2d"
+    },
+    "windows": {
+      "/AdvantageKit/RealOutputs/EndEffector/Mechanism": {
+        "window": {
+          "visible": true
+        }
+      },
+      "/SmartDashboard/JammedLight": {
+        "window": {
+          "visible": true
+        }
+      }
+    }
+  },
+  "NetworkTables": {
+    "transitory": {
+      "AdvantageKit": {
+        "DriverStation": {
+          "open": true
+        },
+        "RealOutputs": {
+          "EndEffector": {
+            "Mechanism": {
+              "open": true
+            },
+            "Sim": {
+              "open": true
+            },
+            "open": true
+          },
+          "LoggedRobot": {
+            "open": true
+          },
+          "open": true
+        },
+        "open": true
+      }
+    }
+  },
+  "NetworkTables Info": {
+    "Connections": {
+      "open": true
+    },
+    "visible": true
+  }
+}

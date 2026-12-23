@@ -1,0 +1,73 @@
+{
+  "System Joysticks": {
+    "window": {
+      "visible": false
+    }
+  },
+  "keyboardJoysticks": [
+    {
+      "axisConfig": [
+        {},
+        {},
+        {
+          "decayRate": 1.0,
+          "incKey": 76,
+          "keyRate": 1.0
+        },
+        {
+          "decayRate": 1.0,
+          "incKey": 84,
+          "keyRate": 1.0
+        }
+      ],
+      "axisCount": 6,
+      "buttonCount": 10,
+      "buttonKeys": [
+        65,
+        66,
+        88,
+        89,
+        -1,
+        82,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "povCount": 0
+    },
+    {
+      "axisCount": 0,
+      "buttonCount": 4,
+      "buttonKeys": [
+        67,
+        74,
+        265,
+        264
+      ],
+      "povCount": 0
+    },
+    {
+      "axisCount": 0,
+      "buttonCount": 0,
+      "povCount": 0
+    },
+    {
+      "axisCount": 0,
+      "buttonCount": 0,
+      "povCount": 0
+    }
+  ],
+  "robotJoysticks": [
+    {
+      "guid": "Keyboard0"
+    },
+    {},
+    {},
+    {},
+    {},
+    {
+      "guid": "Keyboard1"
+    }
+  ]
+}
