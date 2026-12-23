@@ -1,0 +1,59 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 0.47,
+        "y": 3.11
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.3841162514828,
+        "y": 2.297390272835112
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.26,
+        "y": 2.42
+      },
+      "prevControl": {
+        "x": 3.26,
+        "y": 2.42
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "CliffordIntakeStart"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.6909413854351688,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 2.0,
+    "maxAcceleration": 4.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -90.0
+  },
+  "reversed": false,
+  "folder": "Clifford_Auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": false
+}

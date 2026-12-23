@@ -216,7 +216,7 @@ public class LimelightWrapper extends Limelight {
           // Add it to the pose estimator.
           drivetrain.addVisionMeasurement(poseEstimate.pose.toPose2d(),
               poseEstimate.timestampSeconds + 0.001,
-              getEstimationStdDevsLimelightMT1(poseEstimate));
+              getEstimationStdDevsLimelightMT2(poseEstimate));
         }
       });
     }
