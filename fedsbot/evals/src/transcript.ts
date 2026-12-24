@@ -7,8 +7,10 @@ import path from 'path';
 // $ per million tokens: [input, output, cache write 5m, cache write 1h, cache read].
 // Update when Anthropic changes prices or a new model shows up (unknown models are reported, not priced).
 export const PRICES: Record<string, number[]> = {
+  'claude-sonnet-5-6': [2, 10, 2.5, 4, 0.1],
   'claude-sonnet-5-5': [2, 10, 2.5, 4, 0.1],
   'claude-sonnet-5': [2, 10, 2.5, 4, 0.2],
+  'claude-opus-5-6': [4, 20, 5, 8, 0.2],
   'claude-opus-5-5': [4, 20, 5, 8, 0.2],
   'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.2, 0.01],
   'claude-haiku-4-5-20251001': [1, 5, 1.25, 2, 0.1],
