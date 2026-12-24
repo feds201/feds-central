@@ -61,9 +61,6 @@ export function createSessionNoteServer(onNote: OnNote) {
   });
 }
 
-/** The mentor's Discord ID, or undefined if it's unset or not an ID (such as the .env.example placeholder). */
-export const mentorDiscordId = (): string | undefined => process.env.MENTOR_DISCORD_USER_ID?.trim().match(/^\d{15,21}$/)?.[0];
-
 /** Tries again after each delay (in ms); throws the last error. */
 export async function withRetries(send: () => Promise<unknown>, delays = [5_000, 60_000]): Promise<void> {
   for (const delay of delays) {

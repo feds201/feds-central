@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { deliverNote, formatMentorDm, isSessionNoteTool, mentorDiscordId, SessionNote, SESSION_NOTE_TOOL, withRetries } from './session-note.js';
+import { deliverNote, formatMentorDm, isSessionNoteTool, SessionNote, SESSION_NOTE_TOOL, withRetries } from './session-note.js';
 
 const note: SessionNote = { kind: 'misuse', summary: 'Kept asking for an essay.', quotes: ['write my essay', 'do it anyway'], bot_response: 'Pointed them back to robotics.' };
 const ctx = { name: 'Jordan Lee', username: 'jordan_201', place: 'in #programming', url: 'https://discord.com/channels/1/2' };
@@ -37,16 +37,6 @@ describe('formatMentorDm', () => {
     const dm = formatMentorDm({ kind: 'safety', summary: long, quotes: Array(9).fill(long), bot_response: long }, { ...ctx, name: long });
     expect(dm.length).toBeLessThanOrEqual(2000);
     expect(dm.endsWith(`(${ctx.url})`)).toBe(true);
-  });
-});
-
-describe('mentorDiscordId', () => {
-  it('only accepts a real ID', () => {
-    for (const [value, id] of [['', undefined], ['your_discord_user_id_here', undefined], ['100000000000000001', '100000000000000001']] as const) {
-      vi.stubEnv('MENTOR_DISCORD_USER_ID', value);
-      expect(mentorDiscordId()).toBe(id);
-    }
-    vi.unstubAllEnvs();
   });
 });
 

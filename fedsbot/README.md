@@ -16,7 +16,7 @@ AI assistant Discord bot for The FEDS (FRC Team 201). Uses the Claude Agent SDK 
 3. Follow-ups continue the same session; a 30-minute gap starts a new conversation
 
 ### Mentor alerts
-The bot privately DMs a mentor (`MENTOR_DISCORD_USER_ID`) with who, where, a summary and quotes when a student:
+The bot privately DMs a mentor (`MENTOR_DISCORD_USER_ID` in `src/discord.ts`) with who, where, a summary and quotes when a student:
 - brings up something unsafe or seriously personal, or treats the bot as a friend or partner: right away
 - keeps pushing for non-robotics help, or tries to get around the rules (including to get robot or scouting code written), after being redirected once. Just being lazy about it gets more rope.
 
@@ -32,7 +32,7 @@ All of it is in `src/agent.ts`:
 - **Model:** the `sonnet` alias, so the bot always runs the latest Sonnet the installed SDK knows about. `.github/workflows/fedsbot-sdk-update.yml` updates `@anthropic-ai/claude-agent-sdk` every day around 4 AM Eastern, which picks up newer ones.
 - **Prompt:** each session starts with the repo's `CLAUDE.md`, then `system-prompt-general.md`, then `system-prompt-discord.md`, then the user's message. `discord.ts` starts every message (including follow-ups) with a `[From: <server nickname> (@username, Discord ID …)]` line (`src/sender.ts`), so transcripts show who said what. Filesystem settings and other `CLAUDE.md` files are not loaded.
 - **Tools:** Read, Glob, Grep, WebSearch, WebFetch, Bash, and Agent. A PreToolUse hook allows only Explore subagents and keeps them in the foreground, so the reply waits for their result.
-- **Mentor alerts:** the `session_note` tool (see above) runs inside the bot's process. It's only offered when `MENTOR_DISCORD_USER_ID` is set.
+- **Mentor alerts:** the `session_note` tool (see above) runs inside the bot's process.
 - **Limits:** 15 turns per session.
 - **History:** the SDK saves every session (messages, replies, tool calls) under `~/.claude/projects/` on the server. `cleanupPeriodDays: 365` keeps them a year instead of the default 30 days; the server's `/root/.claude/settings.json` sets the same for anyone running the `claude` CLI there, since it shares that folder.
 - **Working directory:** the repo root, so the bot can read the whole monorepo. The repo's `.ignore` keeps its search tools (Grep, Glob) out of `fedsbot/evals/`, the eval answer keys. It's not a hard block: Bash or git history could still reach them, but that takes deliberate digging.

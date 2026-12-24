@@ -10,7 +10,7 @@ import {
 import { streamAgentSession, streamResumeAgentSession, StreamEvent } from './agent.js';
 import { getSessionId, setSessionId } from './sessions.js';
 import { formatSender, senderName, type Sender } from './sender.js';
-import { formatMentorDm, mentorDiscordId, withRetries, type OnNote } from './session-note.js';
+import { formatMentorDm, withRetries, type OnNote } from './session-note.js';
 import {
   buildEmbed,
   buildCompactEmbed,
@@ -23,6 +23,7 @@ import {
 type Sendable = { send(options: any): Promise<Message> };
 
 const THROTTLE_MS = 2000;
+const MENTOR_DISCORD_USER_ID = '850480774709116938'; // Mihai: gets the private DMs about safety issues and misuse
 
 export function createDiscordBot(token: string): Client {
   const client = new Client({
@@ -100,10 +101,7 @@ async function getSender(client: Client, message: Message): Promise<Sender> {
 }
 
 // Sends the agent's session notes to the mentor as a DM. `thread` is missing when the student is DMing the bot.
-// Undefined (so the agent doesn't get the tool) when no mentor is configured.
-function mentorNotifier(client: Client, sender: Sender, thread?: ThreadChannel): OnNote | undefined {
-  const mentorId = mentorDiscordId();
-  if (!mentorId) return undefined;
+function mentorNotifier(client: Client, sender: Sender, thread?: ThreadChannel): OnNote {
   return async (note) => {
     const content = formatMentorDm(note, {
       name: senderName(sender),
@@ -111,7 +109,7 @@ function mentorNotifier(client: Client, sender: Sender, thread?: ThreadChannel):
       place: thread ? `in #${thread.parent?.name ?? 'unknown'}` : 'in a DM',
       url: thread?.url,
     });
-    await withRetries(() => client.users.send(mentorId, { content, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds }));
+    await withRetries(() => client.users.send(MENTOR_DISCORD_USER_ID, { content, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds }));
     console.log(`Sent the mentor a ${note.kind} note`);
   };
 }

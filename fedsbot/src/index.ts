@@ -4,7 +4,6 @@ import { fileURLToPath } from 'url';
 import { loadSessions } from './sessions.js';
 import { createDiscordBot } from './discord.js';
 import { createServer } from './api.js';
-import { mentorDiscordId } from './session-note.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
@@ -25,10 +24,6 @@ if (!DISCORD_BOT_TOKEN || !ANTHROPIC_API_KEY || !PORT || !GITHUB_WEBHOOK_SECRET)
   ].filter(Boolean);
   console.error(`Missing required environment variables: ${missing.join(', ')}`);
   process.exit(1);
-}
-
-if (!mentorDiscordId()) {
-  console.warn('MENTOR_DISCORD_USER_ID is not set to a Discord user ID: mentor alerts are off');
 }
 
 // Load persisted session mappings
