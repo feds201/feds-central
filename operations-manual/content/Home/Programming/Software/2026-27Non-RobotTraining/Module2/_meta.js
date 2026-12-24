@@ -7,5 +7,4 @@ export default {
     Lesson6: 'Lesson 6',
     Lesson7: 'Lesson 7',
     Lesson8: 'Lesson 8',
-    Lesson9: 'Lesson 9',
 }

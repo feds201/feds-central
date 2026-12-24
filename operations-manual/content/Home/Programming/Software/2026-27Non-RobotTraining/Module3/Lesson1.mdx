@@ -1,0 +1,88 @@
+# Lesson 1
+
+## 🎯 Goal
+
+**Read** Flutter code and know what each piece is doing, then make small edits to it.
+
+# Start here
+
+Do **The Pull First Rule** from Module 2, Lesson 3. Keep working on your `training-yourname` branch and open `lib/Training/TrainingPage.dart`.
+
+Under your Module 2 work, add a heading: `const Text('MODULE 3 LESSON 1'),`
+
+# Everything is a widget
+
+A **widget** is one piece of the screen: text, a button, a row, even blank space. Widgets go inside other widgets, which makes a **widget tree**.
+
+```dart
+Padding(                          // adds space around...
+  padding: const EdgeInsets.all(8),
+  child: Column(                  // ...a column, which holds...
+    children: [
+      const Text('Team 201'),     // ...this text
+      ElevatedButton(             // ...and this button
+        onPressed: () {},
+        child: const Text('Go'),  // which holds its own text
+      ),
+    ],
+  ),
+),
+```
+
+Inside the parentheses are **named parameters**, written `name: value`. They are the settings for that widget.
+
+- `child:` takes **one** widget.
+- `children:` takes a **list** of widgets inside `[ ]`.
+
+# What is `BuildContext context`?
+
+```dart
+Widget build(BuildContext context) {
+```
+
+- `build` is the function that describes what to draw.
+- `Widget` is what it gives back (returns).
+- `BuildContext` is the **type**, and `context` is the **name**. It tells a widget **where it is in the tree**, so it can look things up above it, like the app theme: `Theme.of(context)`.
+
+You don't create `context`. Flutter hands it to you.
+
+# `const`: why we use it, and why we can't always
+
+`const` means "this never changes", so Flutter can build it once and reuse it.
+
+```dart
+const Text('Fouls')        // fine: always the same
+Text('Fouls: $fouls')      // no const: depends on a variable
+```
+
+If you see an error about a **constant expression**, remove the `const` around the changing value.
+
+# Keep your code readable
+
+- **Match brackets:** click next to a `(` or `[` and your editor highlights its partner.
+- **Trailing commas:** put a `,` after the last item inside a widget.
+- **Format Document:** right-click and choose it (or `Shift + Alt + F`). Commas make it line everything up.
+
+# Hot reload vs. hot restart
+
+- **Hot reload** shows your UI changes and **keeps** current values.
+- **Hot restart** starts the app over and **resets** values. Use it after adding or changing a variable.
+
+# Task
+
+1. Paste the example above under your heading.
+2. Add a second `Text` to the `children` list and hot reload.
+3. Add `const` to one `Text` that doesn't have a variable.
+4. Delete a comma or two, run **Format Document**, then put them back and run it again. What changed?
+
+✅ **Checkpoint:** your heading, both texts, and the button show with no errors.
+
+Commit: `Module 3 Lesson 1: first widget tree`, then **push** with **Git → Push...**
+
+## To complete this lesson
+
+Paste into this lesson's tab in your training doc (**text, no screenshots**):
+
+1. The **link to your last commit** for this lesson
+2. What is the difference between `child` and `children`?
+3. Why can't `Text('Fouls: $fouls')` be `const`?
