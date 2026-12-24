@@ -32,6 +32,8 @@ Old saved matches have no `bumps`, and `_toInt` turns that into `0`.
 The constructor now needs five values.
 
 - `lib/Match_Pages/match_page.dart`: find `AutonPoints(0.0, 0, false, 0)` and add one more `0`.
+- `lib/services/DataBase.dart`: in `mapToAutonPoints`, add `_toInt(data['bumps']),` after the `passing` line.
+- `test/match_data_generator_test.dart`: in `AutonPoints(...)`, add `0,` after `_random.nextInt(3),`.
 - `lib/Match_Pages/match/Auton.dart`:
 
 ```dart
