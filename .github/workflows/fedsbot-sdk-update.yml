@@ -1,0 +1,90 @@
+# Every day around 4 AM Eastern: update fedsbot's Agent SDK to the latest version. A newer SDK is also what moves the
+# bot to newer models (its `sonnet` alias means "the latest Sonnet this SDK knows").
+# If types and tests pass and the new SDK starts, it pushes straight to main, and the webhook deploys it. If anything
+# fails, nothing is pushed and GitHub emails whoever last edited the cron lines below. It has no API key, so it can't
+# check the bot's answers.
+# To undo a bad update: revert the commit, and disable this workflow (Actions tab) or it will update again the next day.
+#
+# Setup: the FEDSBOT_DEPLOY_KEY secret (a deploy key with write access that can bypass the main ruleset) lives in the
+# `fedsbot-sdk-update` environment, which only `main` can use, so workflows on other branches can't read it.
+
+name: Update fedsbot SDK
+
+on:
+  schedule:
+    # Cron is in UTC. 4 AM Eastern is 8 UTC in summer and 9 UTC in winter; the first step skips the wrong one.
+    - cron: '7 8 * * *'
+    - cron: '7 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: fedsbot-sdk-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: fedsbot-sdk-update
+    defaults:
+      run:
+        working-directory: fedsbot
+    steps:
+      - name: Check that it's 4 AM Eastern
+        id: time
+        working-directory: .
+        env:
+          CRON: ${{ github.event.schedule }}
+        run: |
+          case "$CRON $(TZ=America/New_York date +%z)" in
+            '7 8 * * * -0500' | '7 9 * * * -0400') echo "run=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "run=true" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - uses: actions/checkout@v7
+        if: steps.time.outputs.run == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: steps.time.outputs.run == 'true'
+        with:
+          node-version: 24
+
+      - name: Update the SDK
+        id: update
+        if: steps.time.outputs.run == 'true'
+        run: |
+          npm ci
+          npm install --save-prefix='~' @anthropic-ai/claude-agent-sdk@latest
+          if git diff --quiet; then
+            echo "Already on the latest SDK."
+          else
+            echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@anthropic-ai/claude-agent-sdk'].version")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Types and tests
+        if: steps.update.outputs.version
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Check that the SDK starts
+        if: steps.update.outputs.version
+        run: npm run check-sdk
+
+      - name: Push to main
+        if: steps.update.outputs.version
+        env:
+          DEPLOY_KEY: ${{ secrets.FEDSBOT_DEPLOY_KEY }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          key="$RUNNER_TEMP/deploy_key"
+          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$key")
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fedsbot: update Agent SDK to $VERSION" -- package.json package-lock.json
+          git push "git@github.com:$GITHUB_REPOSITORY.git" HEAD:main
