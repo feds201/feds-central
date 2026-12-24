@@ -4,7 +4,7 @@
 
 Send `bumps` in the CSV and keep **every list in the same order**.
 
-> ⚠️ **Do not press Sync** in the scanner during this lesson. Practice data must not reach our real database.
+> ⚠️ **Do not press Sync** in the scanner, or **Sync to Neon** (the cloud button) in the scouting app, during this lesson. Practice data must not reach our real database.
 
 # Start here
 
@@ -22,7 +22,7 @@ It's last in Auton, but in the **middle** of the full row. Everything from TeleO
 
 # Task 2: the scanner
 
-**Leave the `android` folder and go to the `scan` folder.** `android` is the scouting app and `scan` is the scanner app, so these changes go in `scan`. Add `bumps` **right after auton passing** in each spot:
+**Open the scanner app:** **File → Open** → choose **`feds-central/scouting/scan`**. `android` is the scouting app and `scan` is the scanner app, so these changes go in `scan`. Add `bumps` **right after auton passing** in each spot:
 
 | File | Where | Add |
 | --- | --- | --- |
@@ -35,12 +35,13 @@ Both files are in `scan/lib/services/`.
 
 # Task 3: check the columns
 
-1. In `lib/components/QrGenerator.dart`, temporarily add `print(widget.matchRecord.toCsv());` under the other prints.
-2. Open a match's QR code and copy the printed row.
-3. In a Google Sheet, paste `csvHeaders` (without quotes) in row 1 and your row in row 2. Use **Data → Split text to columns** on each.
-4. Check that `bumps` is under `AutonBumps`.
-5. **Break it:** delete `AutonBumps` from row 1 and shift the cells left. What lands under the wrong name?
-6. Remove the temporary `print`.
+1. Go back to the scouting app (`feds-central/scouting/android`).
+2. In `lib/components/QrGenerator.dart`, temporarily add `print(widget.matchRecord.toCsv());` under the other prints.
+3. Open a match's QR code and copy the printed row.
+4. In a Google Sheet, paste `csvHeaders` (without quotes) in row 1 and your row in row 2. Use **Data → Split text to columns** on each.
+5. Check that `bumps` is under `AutonBumps`.
+6. **Break it:** delete `AutonBumps` from row 1 and shift the cells left. What lands under the wrong name?
+7. Remove the temporary `print`.
 
 Leave comments empty, since a comma inside one would confuse the spreadsheet split.
 
@@ -51,12 +52,12 @@ Leave comments empty, since a comma inside one would confuse the spreadsheet spl
 
 ✅ **Checkpoint:** every value lines up under the right header.
 
-Commit: `Module 3 Lesson 7: bumps in csv and scanner`
+Commit: `Module 3 Lesson 7: bumps in csv and scanner`, then **push** with **Git → Push...**
 
 ## To complete this lesson
 
-Add these to this lesson's tab in your training doc:
+Paste into this lesson's tab in your training doc (**text, no screenshots**):
 
-1. The **link to your commit**
+1. The **link to your last commit** for this lesson
 2. What happened when you broke the order?
 3. Which files would you check when adding a real variable?
