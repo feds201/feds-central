@@ -22,7 +22,7 @@ AI assistant Discord bot for The FEDS (FRC Team 201). Uses the Claude Agent SDK 
 
 ### How the agent is configured
 All of it is in `src/agent.ts`:
-- **Model:** the `sonnet` alias, so the bot always runs the latest Sonnet the installed SDK knows about. Bump `@anthropic-ai/claude-agent-sdk` to pick up a newer one.
+- **Model:** the `sonnet` alias, so the bot always runs the latest Sonnet the installed SDK knows about. `.github/workflows/fedsbot-sdk-update.yml` updates `@anthropic-ai/claude-agent-sdk` every day around 4 AM Eastern, which picks up newer ones.
 - **Prompt:** each session starts with the repo's `CLAUDE.md`, then `system-prompt-general.md`, then `system-prompt-discord.md`, then the user's message. `discord.ts` starts every message (including follow-ups) with a `[From: <server nickname> (@username, Discord ID …)]` line (`src/sender.ts`), so transcripts show who said what. Filesystem settings and other `CLAUDE.md` files are not loaded.
 - **Tools:** Read, Glob, Grep, WebSearch, WebFetch, Bash, and Agent. A PreToolUse hook allows only Explore subagents and keeps them in the foreground, so the reply waits for their result.
 - **Limits:** 15 turns per session.

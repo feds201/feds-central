@@ -8,6 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "eval": "tsx evals/src/cli.ts",
     "test": "vitest run",
+    "check-sdk": "tsx src/check-sdk.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p evals"
   },
   "dependencies": {
