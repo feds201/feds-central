@@ -6,6 +6,9 @@ package frc.robot;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.RollerIOTalonFX;
 import frc.robot.subsystems.RollerSubsystem;
+import frc.robot.subsystems.vision.VisionIO;
+import frc.robot.subsystems.vision.VisionIOLimelight;
+import frc.robot.subsystems.vision.VisionSubsystem;
 
 public class RobotContainer extends ControllerBindings {
   private static RobotContainer instance;
@@ -13,11 +16,15 @@ public class RobotContainer extends ControllerBindings {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final CommandXboxController operaterController = new CommandXboxController(1);
 
-  // TODO: impl me - create your subsystems here
   RollerSubsystem rollerSubsystem;
+  VisionSubsystem visionSubsystem;
 
   public RollerSubsystem getRollerSubsystem() {
     return rollerSubsystem;
+  }
+
+  public VisionSubsystem getVisionSubsystem() {
+    return visionSubsystem;
   }
 
   public RobotContainer() {
@@ -25,15 +32,17 @@ public class RobotContainer extends ControllerBindings {
     switch (RobotMap.getRobotMode()) {
       case REAL:
         rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
+        visionSubsystem = new VisionSubsystem(new VisionIOLimelight());
         break;
       case SIM:
-
-        // i didnt implement lowkey, so just using talonfx for sim too
         rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
+        // the simulator's pretend Limelight publishes the same values as the real one
+        visionSubsystem = new VisionSubsystem(new VisionIOLimelight());
         break;
       case REPLAY:
-        // i didnt implement lowkey, same as sim
         rollerSubsystem = new RollerSubsystem(new RollerIOTalonFX());
+        // in replay the vision inputs come from the log
+        visionSubsystem = new VisionSubsystem(new VisionIO() {});
         break;
       default:
         break;

@@ -1,8 +1,9 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.commands.ConeCommands;
 import frc.robot.subsystems.RollerSubsystem;
-import frc.robot.subsystems.RollerSubsystem.roller_state;
+import frc.robot.subsystems.vision.VisionSubsystem;
 
 /**
  * Helper that wires controller buttons to subsystem commands. Dependencies (controllers and
@@ -12,6 +13,7 @@ import frc.robot.subsystems.RollerSubsystem.roller_state;
 public class ControllerBindings {
 
   private RollerSubsystem rollerSubsystem;
+  private VisionSubsystem visionSubsystem;
 
   public void setupDriveBindings(CommandXboxController driver) {
     var container = RobotContainer.getInstance();
@@ -20,22 +22,21 @@ public class ControllerBindings {
     }
 
     rollerSubsystem = container.getRollerSubsystem();
+    visionSubsystem = container.getVisionSubsystem();
 
-    // TODO: impl me - bind your buttons to commands here.
-    driver.x().onTrue(rollerSubsystem.setStateCommand(roller_state.INTAKE_NORMAL))
-        .onFalse(rollerSubsystem.setStateCommand(roller_state.STOP));
-    driver.y().onTrue(rollerSubsystem.setStateCommand(roller_state.INTAKE_REVERSE))
-        .onFalse(rollerSubsystem.setStateCommand(roller_state.STOP));
+    driver.x().whileTrue(rollerSubsystem.runIn());
+    driver.y().whileTrue(rollerSubsystem.runOut());
 
+    driver.a().onTrue(rollerSubsystem.seatCone());
+    driver.b().onTrue(rollerSubsystem.eject());
 
-    driver.a().onTrue(rollerSubsystem.setStateCommand(roller_state.PULL_UNTIL_STALL));
-    driver.b().onTrue(rollerSubsystem.setStateCommand(roller_state.EJECT));
+    // NOTE: [p1] RT release clears JAMMED (before eject end cleared it so it turned off w/ RT held)
+    driver.rightTrigger().whileTrue(rollerSubsystem.seatConeOrRejectJam())
+        .onFalse(rollerSubsystem.ejectAndClearJam());
 
-    driver.rightTrigger().onTrue(rollerSubsystem.setStateCommand(roller_state.JAM_DETECT_IN))
-        .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT));
-
-    driver.rightBumper().onTrue(rollerSubsystem.setStateCommand(roller_state.VISION_DISTANCE_WAIT))
-        .onFalse(rollerSubsystem.setStateCommand(roller_state.EJECT));
+    driver.rightBumper().whileTrue(
+        ConeCommands.seatConeWhenTagClose(rollerSubsystem, visionSubsystem))
+        .onFalse(rollerSubsystem.eject());
 
     // This is the controller plugged into the shop laptop (port 0). Use this one for the challenge.
   }
