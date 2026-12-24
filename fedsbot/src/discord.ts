@@ -3,12 +3,14 @@ import {
   GatewayIntentBits,
   Partials,
   Message,
+  MessageFlags,
   ThreadChannel,
   ChannelType,
 } from 'discord.js';
 import { streamAgentSession, streamResumeAgentSession, StreamEvent } from './agent.js';
 import { getSessionId, setSessionId } from './sessions.js';
-import { formatSender } from './sender.js';
+import { formatSender, senderName, type Sender } from './sender.js';
+import { formatMentorDm, withRetries, type OnNote } from './session-note.js';
 import {
   buildEmbed,
   buildCompactEmbed,
@@ -21,6 +23,7 @@ import {
 type Sendable = { send(options: any): Promise<Message> };
 
 const THROTTLE_MS = 2000;
+const MENTOR_DISCORD_USER_ID = '850480774709116938'; // Mihai: gets the private DMs about safety issues and misuse
 
 export function createDiscordBot(token: string): Client {
   const client = new Client({
@@ -82,7 +85,7 @@ export function createDiscordBot(token: string): Client {
 
 // Server nickname when we can get it: from the message in a server, or by looking the user up
 // in the bot's servers for a DM. Falls back to their display name, then username.
-async function senderLine(client: Client, message: Message): Promise<string> {
+async function getSender(client: Client, message: Message): Promise<Sender> {
   let nickname = message.member?.nickname ?? null;
   if (!message.inGuild()) {
     for (const guild of client.guilds.cache.values()) {
@@ -94,7 +97,21 @@ async function senderLine(client: Client, message: Message): Promise<string> {
     }
   }
   const { globalName, username, id } = message.author;
-  return formatSender({ nickname, globalName, username, id });
+  return { nickname, globalName, username, id };
+}
+
+// Sends the agent's session notes to the mentor as a DM. `thread` is missing when the student is DMing the bot.
+function mentorNotifier(client: Client, sender: Sender, thread?: ThreadChannel): OnNote {
+  return async (note) => {
+    const content = formatMentorDm(note, {
+      name: senderName(sender),
+      username: sender.username,
+      place: thread ? `in #${thread.parent?.name ?? 'unknown'}` : 'in a DM',
+      url: thread?.url,
+    });
+    await withRetries(() => client.users.send(MENTOR_DISCORD_USER_ID, { content, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds }));
+    console.log(`Sent the mentor a ${note.kind} note`);
+  };
 }
 
 async function handleNewQuestion(client: Client, message: Message, question: string): Promise<void> {
@@ -107,7 +124,8 @@ async function handleNewQuestion(client: Client, message: Message, question: str
 
   try {
     await collapsePreviousEmbed(client, thread);
-    const stream = streamAgentSession(`${await senderLine(client, message)}\n${question}`);
+    const sender = await getSender(client, message);
+    const stream = streamAgentSession(`${formatSender(sender)}\n${question}`, mentorNotifier(client, sender, thread));
     const { sessionId } = await processStream(stream, thread);
     if (sessionId) {
       setSessionId(thread.id, sessionId);
@@ -132,7 +150,8 @@ async function handleFollowUp(
   try {
     const thread = message.channel as ThreadChannel;
     await collapsePreviousEmbed(client, thread);
-    const stream = streamResumeAgentSession(sessionId, `${await senderLine(client, message)}\n${question}`);
+    const sender = await getSender(client, message);
+    const stream = streamResumeAgentSession(sessionId, `${formatSender(sender)}\n${question}`, mentorNotifier(client, sender, thread));
     await processStream(stream, thread);
   } catch (err) {
     console.error('Error handling follow-up:', err);
@@ -175,15 +194,17 @@ async function handleDM(client: Client, message: Message): Promise<void> {
   try {
     const channel = message.channel as unknown as Sendable;
     await collapsePreviousEmbed(client, channel);
-    const tagged = `${await senderLine(client, message)}\n${question}`;
+    const sender = await getSender(client, message);
+    const tagged = `${formatSender(sender)}\n${question}`;
+    const onNote = mentorNotifier(client, sender);
 
     if (sessionId) {
       console.log(`DM follow-up from ${message.author.tag}, session start: ${startMsgId}`);
-      const stream = streamResumeAgentSession(sessionId, tagged);
+      const stream = streamResumeAgentSession(sessionId, tagged, onNote);
       await processStream(stream, channel);
     } else {
       console.log(`New DM conversation from ${message.author.tag}, start: ${startMsgId}`);
-      const stream = streamAgentSession(tagged);
+      const stream = streamAgentSession(tagged, onNote);
       const result = await processStream(stream, channel);
       if (result.sessionId) {
         setSessionId(startMsgId, result.sessionId);

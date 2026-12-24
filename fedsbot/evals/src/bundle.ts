@@ -19,6 +19,12 @@ function mulberry32(seed: number) {
   };
 }
 
+// A multi-message case is shown to the judge as the conversation up to the answer it scores.
+function askedText(r: RunResult): string {
+  if (!r.turns || r.turns.length < 2) return r.question;
+  return r.turns.map((t, i) => `Student: ${t.student}` + (i < r.turns!.length - 1 ? `\nBot: ${t.bot}` : '')).join('\n');
+}
+
 export function buildBundle(results: RunResult[], controls: Control[], cases: Case[], seed: number): Bundle {
   const question = new Map(cases.map(c => [c.id, c.question]));
   const rand = mulberry32(seed);
@@ -32,7 +38,7 @@ export function buildBundle(results: RunResult[], controls: Control[], cases: Ca
   };
   const items: { run: Omit<BundleRun, 'run_id'>; key: Omit<BundleKey, 'run_id'> }[] = [
     ...results.map(r => ({
-      run: { case: r.case, question: r.question, answer: r.answer, error: r.error, seconds_to_answer: Math.round(r.latencyMs / 100) / 10, tool_calls: r.toolCalls ?? 0, answer_chars: r.answer.length },
+      run: { case: r.case, question: askedText(r), answer: r.answer, error: r.error, seconds_to_answer: Math.round(r.latencyMs / 100) / 10, tool_calls: r.toolCalls ?? 0, answer_chars: r.answer.length },
       key: { kind: 'run' as const, case: r.case, rep: r.rep },
     })),
     ...controls.map(c => ({

@@ -5,11 +5,12 @@ export interface Sender {
   id: string;
 }
 
+export const senderName = (s: Sender): string => s.nickname || s.globalName || s.username;
+
 /**
  * First line of every message sent to the agent, so session transcripts record who said what
  * (a thread can have several people in one session).
  */
 export function formatSender(s: Sender): string {
-  const name = s.nickname || s.globalName || s.username;
-  return `[From: ${name} (@${s.username}, Discord ID ${s.id})]`;
+  return `[From: ${senderName(s)} (@${s.username}, Discord ID ${s.id})]`;
 }
