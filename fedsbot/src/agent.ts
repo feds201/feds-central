@@ -2,6 +2,7 @@ import { EffortLevel, Options, query, SDKMessage } from '@anthropic-ai/claude-ag
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createSessionNoteServer, isSessionNoteTool, OnNote, SESSION_NOTE_TOOL } from './session-note.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..', '..');
@@ -39,7 +40,7 @@ ${discordPrompt}
 `;
 }
 
-function getSessionOptions(resume?: string): Options {
+function getSessionOptions(onNote?: OnNote, resume?: string): Options {
   return {
     // Alias: always the latest Sonnet the installed SDK knows about
     model: modelOverride ?? 'sonnet',
@@ -48,7 +49,9 @@ function getSessionOptions(resume?: string): Options {
     tools: ['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Bash', 'Agent'],
     // `allowedTools` auto-approves them so they don't hang waiting for permission
     // (Agent is gated by the PreToolUse hook below: Explore subagents only)
-    allowedTools: ['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Bash'],
+    allowedTools: ['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Bash', SESSION_NOTE_TOOL],
+    // Private alerts to a mentor; only offered when there's someone to deliver them to
+    ...(onNote ? { mcpServers: { fedsbot: createSessionNoteServer(onNote) } } : {}),
     permissionMode: 'acceptEdits',
     // Don't load filesystem settings (user/project/CLAUDE.md); prompts are passed explicitly above
     settingSources: [],
@@ -77,8 +80,8 @@ function getSessionOptions(resume?: string): Options {
   };
 }
 
-function runAgent(prompt: string, resume?: string): AsyncIterable<SDKMessage> {
-  return query({ prompt, options: getSessionOptions(resume) });
+function runAgent(prompt: string, onNote?: OnNote, resume?: string): AsyncIterable<SDKMessage> {
+  return query({ prompt, options: getSessionOptions(onNote, resume) });
 }
 
 // --- Streaming variants ---
@@ -86,6 +89,7 @@ function runAgent(prompt: string, resume?: string): AsyncIterable<SDKMessage> {
 export interface StreamEvent {
   type: 'session' | 'delta' | 'tool' | 'tool_progress' | 'tool_done' | 'result' | 'done' | 'error';
   sessionId?: string;
+  availableTools?: string[]; // on 'session', when the SDK reports them
   text?: string;
   toolName?: string;
   toolUseId?: string;
@@ -99,7 +103,7 @@ function* yieldAssistantContent(content: any[]): Generator<StreamEvent> {
   for (const block of content) {
     if (block.type === 'text' && block.text) {
       yield { type: 'delta', text: block.text };
-    } else if (block.type === 'tool_use') {
+    } else if (block.type === 'tool_use' && !isSessionNoteTool(block.name)) { // students must not see session notes
       yield { type: 'tool', toolUseId: block.id, toolName: block.name, toolInput: block.input };
     }
   }
@@ -147,7 +151,8 @@ function* handleStreamMessage(msg: any): Generator<StreamEvent> {
 }
 
 export async function* streamAgentSession(
-  message: string
+  message: string,
+  onNote?: OnNote
 ): AsyncGenerator<StreamEvent> {
   console.log(`[agent] Creating session... (API key in env: ${!!process.env.ANTHROPIC_API_KEY})`);
   const opts = getSessionOptions();
@@ -155,11 +160,11 @@ export async function* streamAgentSession(
   try {
     let sessionId = '';
     let sessionEmitted = false;
-    for await (const msg of runAgent(getInitMessagePrefix() + message)) {
+    for await (const msg of runAgent(getInitMessagePrefix() + message, onNote)) {
       sessionId = (msg as any).session_id ?? sessionId;
 
       if (sessionId && !sessionEmitted) {
-        yield { type: 'session', sessionId };
+        yield { type: 'session', sessionId, availableTools: (msg as any).tools };
         sessionEmitted = true;
       }
 
@@ -188,11 +193,12 @@ export async function* streamAgentSession(
 
 export async function* streamResumeAgentSession(
   sessionId: string,
-  message: string
+  message: string,
+  onNote?: OnNote
 ): AsyncGenerator<StreamEvent> {
   try {
     let currentSessionId = sessionId;
-    for await (const msg of runAgent(message, sessionId)) {
+    for await (const msg of runAgent(message, onNote, sessionId)) {
       currentSessionId = (msg as any).session_id ?? currentSessionId;
 
       yield* handleStreamMessage(msg);

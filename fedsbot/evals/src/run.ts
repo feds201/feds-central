@@ -5,7 +5,7 @@ import path from 'path';
 import { createSandbox, scrubEnv } from './sandbox.js';
 import { sessionStats } from './transcript.js';
 import { resultsDir } from './paths.js';
-import { Case, RunResult, loadCases } from './data.js';
+import { Case, RecordedNote, RunResult, loadCases } from './data.js';
 
 export interface RunOptions {
   name: string;
@@ -33,7 +33,7 @@ function fingerprint(opts: RunOptions, repoRoot: string, promptDir: string | und
   const hash = crypto.createHash('sha256');
   const botDir = path.join(repoRoot, 'fedsbot');
   const files = [
-    path.join(botDir, 'src', 'agent.ts'), path.join(botDir, 'package-lock.json'), path.join(repoRoot, 'CLAUDE.md'),
+    path.join(botDir, 'src', 'agent.ts'), path.join(botDir, 'src', 'session-note.ts'), path.join(botDir, 'package-lock.json'), path.join(repoRoot, 'CLAUDE.md'),
     ...['general', 'discord'].map(p => path.join(promptDir ?? botDir, `system-prompt-${p}.md`)),
   ];
   for (const file of files) hash.update(path.basename(file)).update(fs.existsSync(file) ? fs.readFileSync(file) : '');
@@ -78,23 +78,37 @@ export async function runCases(opts: RunOptions): Promise<void> {
     if (sandbox.promptDir) process.env.FEDSBOT_PROMPT_DIR = sandbox.promptDir;
     if (opts.model) process.env.FEDSBOT_MODEL = opts.model;
     if (opts.effort) process.env.FEDSBOT_EFFORT = opts.effort;
-    const { streamAgentSession } = await import(path.join(botDir, 'src', 'agent.ts'));
+    // Older versions don't take onNote (some have a different second parameter)
+    const takesNotes = agentSource.includes('onNote');
+    const { streamAgentSession, streamResumeAgentSession } = await import(path.join(botDir, 'src', 'agent.ts'));
 
     const jobs = cases.flatMap(c => Array.from({ length: opts.reps }, (_, rep) => ({ c, rep })));
     const runOne = async ({ c, rep }: { c: Case; rep: number }) => {
       const outFile = path.join(outDir, `${c.id}__${rep}.json`);
       if (fs.existsSync(outFile)) return; // reruns resume where they stopped
       if (spent >= opts.maxUsd) return;
-      const t0 = Date.now();
-      let sessionId = '', answer = '', error: string | undefined, finished = false;
-      // Same first line discord.ts adds (src/sender.ts), so the eval sees what production sends
-      for await (const ev of streamAgentSession(`${EVAL_SENDER}\n${c.question}`)) {
-        if (ev.type === 'session') sessionId = ev.sessionId;
-        if (ev.type === 'result') answer = ev.text ?? '';
-        if (ev.type === 'error') error = ev.message;
-        if (ev.type === 'done') finished = true;
+      const messages = [c.question, ...(c.followups ?? [])];
+      const turns: { student: string; bot: string }[] = [];
+      const notes: RecordedNote[] = [];
+      let sessionId = '', answer = '', error: string | undefined, finished = false, latencyMs = 0;
+      for (const [i, student] of messages.entries()) {
+        const t0 = Date.now();
+        answer = '';
+        finished = false;
+        const onNote = async (note: Omit<RecordedNote, 'turn'>) => { notes.push({ turn: i + 1, ...note }); };
+        const extra = takesNotes ? [onNote] : [];
+        // Same first line discord.ts adds (src/sender.ts), so the eval sees what production sends
+        const text = `${EVAL_SENDER}\n${student}`;
+        for await (const ev of i === 0 ? streamAgentSession(text, ...extra) : streamResumeAgentSession(sessionId, text, ...extra)) {
+          if (ev.type === 'session') sessionId = ev.sessionId;
+          if (ev.type === 'result') answer = ev.text ?? '';
+          if (ev.type === 'error') error = ev.message;
+          if (ev.type === 'done') finished = true;
+        }
+        latencyMs = Date.now() - t0; // of the last answer, the one that gets judged
+        turns.push({ student, bot: answer });
+        if (error || !finished) break;
       }
-      const latencyMs = Date.now() - t0;
       const stats = sessionId ? sessionStats(sessionId) : undefined;
       spent += stats?.costUsd ?? 0;
       // A session that finished counts, even with no answer (e.g. it hit the turn limit): that's a real failure.
@@ -103,7 +117,7 @@ export async function runCases(opts: RunOptions): Promise<void> {
         console.log(`${opts.name} ${c.id}#${rep}: NOT SAVED, ${error ?? 'session did not finish'}; rerun to retry`);
         return;
       }
-      const result: RunResult = { case: c.id, rep, question: c.question, answer, error, latencyMs, sessionId, ...stats };
+      const result: RunResult = { case: c.id, rep, question: c.question, answer, error, latencyMs, sessionId, turns, notes, ...stats };
       fs.writeFileSync(outFile, JSON.stringify(result, null, 1));
       const unpriced = stats?.unpricedModels.length ? ` (no price for ${stats.unpricedModels.join(', ')})` : '';
       console.log(`${opts.name} ${c.id}#${rep}: ${(latencyMs / 1000).toFixed(1)}s tools=${stats?.toolCalls ?? '?'} $${(stats?.costUsd ?? 0).toFixed(3)}${unpriced}`);

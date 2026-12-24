@@ -1,7 +1,7 @@
 # fedsbot: notes for anyone changing the bot
 
 - How the bot is set up (model, prompt, tools, subagent hook): "How the agent is configured" in `README.md`.
-- Any change to the prompts (`system-prompt-*.md`) or to `src/agent.ts` options can change answer quality. Run the evals before and after and compare (`README.md` → "Evals"):
+- Any change to the prompts (`system-prompt-*.md`) or to `src/agent.ts` options, or to the `session_note` description in `src/session-note.ts`, can change answer quality. Run the evals before and after and compare (`README.md` → "Evals"):
   ```bash
   npm run eval -- run before --ref HEAD
   npm run eval -- run after

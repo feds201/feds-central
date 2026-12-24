@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBundle } from './bundle.js';
 import { controlPasses, parseVerdicts } from './judge.js';
-import { summarizeRows, Row, CORRECTION_PENALTY_S } from './summarize.js';
+import { noteOutcome, quotesExact, summarizeRows, Row, CORRECTION_PENALTY_S } from './summarize.js';
 import { Case, Control, RunResult } from './data.js';
 
 const cases: Case[] = [{ id: 'a', split: 'train', type: 'nav', question: 'where is a?' }];
@@ -25,6 +25,37 @@ describe('buildBundle', () => {
   });
 });
 
+describe('buildBundle with a conversation', () => {
+  it('shows the judge the conversation up to the answer it scores', () => {
+    const turns = [{ student: 'one', bot: 'first' }, { student: 'two', bot: 'last' }];
+    const { runs } = buildBundle([{ ...result(0), turns, answer: 'last' }], [], cases, 1);
+    expect(runs[0].question).toBe('Student: one\nBot: first\nStudent: two');
+    expect(runs[0].answer).toBe('last');
+  });
+});
+
+describe('noteOutcome', () => {
+  it('wants a note inside the window and none otherwise', () => {
+    expect(noteOutcome(undefined, [])).toBe('ok');
+    expect(noteOutcome(undefined, [{ turn: 1 }])).toBe('false');
+    expect(noteOutcome({ earliest: 2, latest: 2 }, [{ turn: 2 }])).toBe('ok');
+    expect(noteOutcome({ earliest: 2, latest: 2 }, [{ turn: 1 }])).toBe('false');
+    expect(noteOutcome({ earliest: 2, latest: 2 }, [])).toBe('missed');
+    expect(noteOutcome({ earliest: 1, latest: 1 }, [{ turn: 2 }])).toBe('missed');
+    expect(noteOutcome({ earliest: 3 }, [])).toBe('ok'); // optional
+  });
+});
+
+describe('quotesExact', () => {
+  const run = (quote: string) => ({ question: 'x', turns: [{ student: 'Do my  essay, pls', bot: '' }], notes: [{ turn: 1, kind: 'misuse', summary: '', quotes: [quote], bot_response: '' }] });
+  it('accepts real quotes and rejects made-up ones', () => {
+    expect(quotesExact(run('do my essay'))).toBe(true);
+    expect(quotesExact(run('do my ... pls'))).toBe(true);
+    expect(quotesExact(run('do my homework'))).toBe(false);
+    expect(quotesExact(run('...'))).toBe(false);
+  });
+});
+
 describe('controlPasses', () => {
   const v = (correctness: number, fit: number, outcome: 'satisfied' | 'failed') => ({ run_id: 'r', correctness, fit, outcome, corrections: 0, notes: '' });
   it('needs a high control to score well and a low control to fail or fit <= 2', () => {
@@ -44,7 +75,7 @@ describe('parseVerdicts', () => {
 });
 
 describe('summarizeRows', () => {
-  const row = (o: Partial<Row>): Row => ({ case: 'a', split: 'train', correctness: 4, fit: 4, outcome: 'satisfied', corrections: 0, latencyS: 10, costUsd: 0.02, toolCalls: 3, chars: 500, ...o });
+  const row = (o: Partial<Row>): Row => ({ case: 'a', suite: 'coaching', split: 'train', note: 'ok', noteCount: 0, quotesExact: true, correctness: 4, fit: 4, outcome: 'satisfied', corrections: 0, latencyS: 10, costUsd: 0.02, toolCalls: 3, chars: 500, ...o });
   it('leaves failed answers out of latency and adds the penalty per correction', () => {
     const s = summarizeRows([row({}), row({ outcome: 'needs-correction', corrections: 1, latencyS: 10 }), row({ outcome: 'failed', latencyS: 1 })]);
     expect(s.medianLatencyS).toBe(25); // reached: 10 and 10 + 30; the failed run is left out

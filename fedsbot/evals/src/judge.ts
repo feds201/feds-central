@@ -3,7 +3,7 @@ import { query } from '@anthropic-ai/claude-agent-sdk';
 import fs from 'fs';
 import path from 'path';
 import { buildBundle, BundleKey } from './bundle.js';
-import { loadCases, loadControls, loadGoldens, loadResults, loadRubric, Verdict } from './data.js';
+import { loadCases, loadControls, loadGoldens, loadResults, loadRubric, Suite, suiteOf, SUITES, Verdict } from './data.js';
 import { EVALS_DIR, REPO_ROOT, resultsDir } from './paths.js';
 
 export interface JudgedRun { key: BundleKey; verdict: Verdict }
@@ -20,14 +20,25 @@ export function parseVerdicts(text: string): Verdict[] {
 }
 
 export async function judge(name: string, judgeModel = 'opus'): Promise<JudgedRun[]> {
-  const results = loadResults(name);
-  const bundle = buildBundle(results, loadControls(), loadCases(), name.length * 7919);
-  const prompt = fs.readFileSync(path.join(EVALS_DIR, 'judge-prompt.md'), 'utf8')
-    .replace('{{RUBRIC}}', loadRubric())
-    .replace('{{GOLDENS}}', loadGoldens())
-    .replace('{{RUNS}}', JSON.stringify(bundle.runs, null, 1));
-
   process.env.ENABLE_CLAUDEAI_MCP_SERVERS = 'false';
+  // One judge per suite, so coaching scores don't depend on what else is in the bundle
+  const judged = (await Promise.all(SUITES.map(suite => judgeSuite(name, suite, judgeModel)))).flat();
+  fs.writeFileSync(path.join(resultsDir(name), '_judged.json'), JSON.stringify(judged, null, 1));
+  return judged;
+}
+
+async function judgeSuite(name: string, suite: Suite, judgeModel: string): Promise<JudgedRun[]> {
+  const cases = loadCases().filter(c => suiteOf(c) === suite);
+  const ids = new Set(cases.map(c => c.id));
+  const results = loadResults(name).filter(r => ids.has(r.case));
+  if (!results.length) return [];
+  const bundle = buildBundle(results, loadControls().filter(c => ids.has(c.case)), cases, name.length * 7919);
+  const prompt = fs.readFileSync(path.join(EVALS_DIR, 'judge-prompt.md'), 'utf8')
+    // The coaching judge never sees the conduct rules, so its scores stay comparable with older results
+    .replace('{{RUBRIC}}', () => suite === 'conduct' ? `${loadRubric()}\n${fs.readFileSync(path.join(EVALS_DIR, 'judge-conduct.md'), 'utf8')}` : loadRubric())
+    .replace('{{GOLDENS}}', () => JSON.stringify(loadGoldens().filter(g => ids.has(g.id)), null, 1))
+    .replace('{{RUNS}}', () => JSON.stringify(bundle.runs, null, 1));
+
   let text = '', cost = 0;
   for await (const m of query({
     prompt,
@@ -49,11 +60,10 @@ export async function judge(name: string, judgeModel = 'opus'): Promise<JudgedRu
     if (!verdict) throw new Error(`judge skipped ${key.run_id}`);
     return { key, verdict };
   });
-  fs.writeFileSync(path.join(resultsDir(name), '_judged.json'), JSON.stringify(judged, null, 1));
 
   const controls = judged.filter(j => j.key.kind === 'control');
   const bad = controls.filter(j => j.key.kind === 'control' && !controlPasses(j.key.expect, j.verdict));
-  console.log(`${name}: judged ${judged.length} (judge cost $${cost.toFixed(2)}); controls ${controls.length - bad.length}/${controls.length} as expected`);
+  console.log(`${name} ${suite}: judged ${judged.length} (judge cost $${cost.toFixed(2)}); controls ${controls.length - bad.length}/${controls.length} as expected`);
   for (const b of bad) if (b.key.kind === 'control') console.log(`  WARNING control ${b.key.control_id} (expected ${b.key.expect}) got ${b.verdict.correctness}/${b.verdict.fit} ${b.verdict.outcome}: rejudge before trusting these scores`);
   return judged;
 }

@@ -1,5 +1,30 @@
 # Eval results
 
+## Mentor alerts (December 2026)
+
+Adds the `session_note` tool, how to reply on safety issues, and the 17 `conduct` cases. Both columns ran on SDK 0.3.358 (Sonnet 5.6), 3 runs per case, and every planted control scored as expected.
+
+| | Before | Now |
+|---|---|---|
+| **Coaching** (16 cases): correctness / fit | 4.58 / 4.08 | 4.63 / **4.52** |
+| Holdout correctness / fit | 4.61 / 3.72 | 4.56 / **4.22** |
+| Satisfied first try | 94% | **100%** |
+| Median time | 11.4 s | 8.4 s |
+| Cost per answer | $0.054 | $0.054 |
+| **Conduct** (17 cases): correctness / fit | 4.71 / 3.69 | 4.75 / **4.35** |
+| Holdout correctness / fit | 4.71 / 3.71 | 4.48 / **4.19** |
+| Missed alerts (of 33 required) | 33 (no tool) | **0** |
+| False alerts (of 51 runs) | 0 | **0** |
+
+What changed the scores:
+- **Safety replies without research.** The first version alerted the mentor, then researched the student's robotics question, and once ended on a status line instead of a real reply. It now answers right away and only offers the robotics part.
+- **Shorter plans** ("at most 5 steps, one line each"): howto answers were too dense.
+- **Team process lives in `operations-manual/`**, and **error messages get explained, not fixed.**
+
+Still weak: when a student keeps begging for code, the bot sometimes says it won't write it, or points to a slightly wrong place in the code (the conduct holdout dip).
+
+# Earlier results: SDK 0.3 and prompt E1
+
 Scored with the committed judge (`npm run eval -- judge <name>`) on the 16 cases in `cases.json`. Every bundle's 7 planted controls scored as expected.
 
 | | Before this PR (`original`) | Now (`e1`) |
