@@ -1,0 +1,19 @@
+package frc.robot;
+
+/**
+ * The RobotMap is a mapping from the ports sensors and actuators are wired into to a variable name.
+ * This provides flexibility changing wiring.
+ */
+public final class RobotMap {
+
+  public enum robotState {
+    SIM, REAL, REPLAY;
+  }
+
+  public static robotState getRobotMode() {
+    // return robotState.REPLAY;
+    return Robot.isReal() ? robotState.REAL : robotState.SIM;
+  }
+
+  // TODO: impl me - CAN IDs and constants go here
+}
