@@ -1,7 +1,9 @@
 package frc.robot.subsystems.example;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.GenerateBlank;
 
+@GenerateBlank 
 public interface SubsystemIO {
 
   @AutoLog

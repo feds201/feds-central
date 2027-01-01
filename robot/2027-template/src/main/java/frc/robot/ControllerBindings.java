@@ -1,6 +1,9 @@
 package frc.robot;
 
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandXboxController;
+
+import frc.robot.subsystems.swerve.DemoDrive;
 /**
  * Helper that wires controller buttons to subsystem commands. Dependencies (controllers and
  * subsystems) are obtained from RobotContainer getters so both classes share the same subsystem
@@ -21,7 +24,7 @@ public class ControllerBindings {
     //initialize controller buttons
   }
 
-  public void setupDriveBindings(CommandXboxController driver) {
+  public void setupDriveBindings(CommandXboxController driver, DemoDrive drive) {
     var container = RobotContainer.getInstance();
     if (container == null) {
       return;
@@ -30,7 +33,13 @@ public class ControllerBindings {
     //initialize subsystems
 
     //initialize default commands
-
+    drive.setDefaultCommand(
+        Commands.run(
+                () -> {
+                  drive.run(-driver.getLeftX(), -driver.getLeftY());
+                },
+                drive)
+            .withName("JoystickDrive"));
     //initialize controller buttons
   }
 
