@@ -569,7 +569,11 @@ public class RebuiltSimManager {
     Translation2d virtualGoal =
         ShootOnTheMove.calculateVirtualGoalForShooting(lastSimPose, lastSimSpeeds);
     Logger.recordOutput("Sim/VirtualGoal", new Pose3d(virtualGoal.getX(), virtualGoal.getY(),
-        FieldConstants.Hub.innerHeight, new Rotation3d()));
+        FieldConstants.Hub.innerHeight, new Rotation3d(0, Math.toRadians(90), 0)));
+    Logger.recordOutput("Sim/GoalHome",
+        new Pose3d(FieldConstants.Hub.innerCenterPoint.getX(),
+            FieldConstants.Hub.innerCenterPoint.getY(), FieldConstants.Hub.innerHeight,
+            new Rotation3d(0, Math.toRadians(90), 0)));
 
     // Limelight direction lines (sim-only visualization)
     visionSimManager.getDirectionLines(robotPose).forEach(
